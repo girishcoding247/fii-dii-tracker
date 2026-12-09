@@ -128,6 +128,8 @@ def get(url, kind="api", retries=3):
             return _get_urllib(url, headers)
         except HTTPStatus as exc:
             last = exc
+            if exc.code == 404:
+                break
             if exc.code in (401, 403) and not _use_curl and _curl:
                 print(f"  Python's HTTP client got {exc.code}; switching to curl", file=sys.stderr)
                 _use_curl = True
@@ -213,38 +215,121 @@ def fetch_company_list():
     out = []
     for row in csv.DictReader(io.StringIO(raw)):
         row = {k.strip(): (v or "").strip() for k, v in row.items()}
-        if row.get(" SERIES", row.get("SERIES", "")) != "EQ":
+        if row.get("SERIES", "") != "EQ":
             continue
         out.append({"symbol": row["SYMBOL"], "name": row["NAME OF COMPANY"], "exchange": "NSE"})
     return out
 
 
 # ---------- 3. Shareholding pattern per company ----------
-def fetch_shareholding(symbol):
-    """Returns the most recent two quarters of FII (FPI) and DII holding percentages."""
+# NSE's shareholding API only gives promoter and public totals. The FII and DII split is in each
+# quarter's XBRL filing (about 500 KB). Parsed filings are cached in data/shp_cache.json, keyed by
+# filing URL, so each filing is downloaded once; later runs only fetch new quarters.
+CACHE_PATH = os.path.join(DATA, "shp_cache.json")
+PCT = "ShareholdingAsAPercentageOfTotalNumberOfShares"  # stored as a fraction, e.g. 0.1598
+FPI_MEMBERS = ("InstitutionsForeignPortfolioInvestorCategoryOneMember",
+               "InstitutionsForeignPortfolioInvestorCategoryTwoMember")
+FOREIGN_TOTAL = "InstitutionsForeignMember"   # fallback when a filing has no FPI rows
+DOMESTIC_TOTAL = "InstitutionsDomesticMember"
+PROMOTER = "ShareholdingOfPromoterAndPromoterGroupMember"
+PUBLIC = "PublicShareholdingMember"
+
+
+def _local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def parse_shp_xbrl(xml_bytes):
+    """FII, DII, promoter and public holding (in %) from one shareholding-pattern XBRL filing."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(xml_bytes)
+    members = {}  # context id -> category names
+    for ctx in root.iter():
+        if _local(ctx.tag) == "context":
+            members[ctx.get("id")] = [(m.text or "").strip().split(":")[-1]
+                                      for m in ctx.iter() if _local(m.tag) == "explicitMember"]
+    by_member = {}
+    for el in root.iter():
+        if _local(el.tag) != PCT or not el.get("contextRef"):
+            continue
+        mem = members.get(el.get("contextRef"), [])
+        if len(mem) == 1 and mem[0] not in by_member:  # one category, the summary row
+            by_member[mem[0]] = num(el.text)
+
+    def pct(*names):
+        vals = [by_member[n] for n in names if by_member.get(n) is not None]
+        return round(sum(vals) * 100, 2) if vals else None
+
+    fii = pct(*FPI_MEMBERS)
+    if fii is None:
+        fii = pct(FOREIGN_TOTAL)
+    return {"fii": fii, "dii": pct(DOMESTIC_TOTAL),
+            "promoter": pct(PROMOTER), "public": pct(PUBLIC)}
+
+
+def _quarter_date(item):
+    try:
+        return dt.datetime.strptime(item["date"], "%d-%b-%Y")
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _broadcast(item):
+    try:
+        return dt.datetime.strptime(item.get("broadcastDate") or "", "%d-%b-%Y %H:%M:%S")
+    except ValueError:
+        return dt.datetime.min
+
+
+def fetch_shareholding(symbol, cache, used):
+    """The two most recent quarters of FII and DII holding %, newest first, or None."""
     q = urllib.parse.urlencode({"index": "equities", "symbol": symbol})
     data = json.loads(get(f"https://www.nseindia.com/api/corporate-share-holdings-master?{q}"))
+    items = [i for i in (data if isinstance(data, list) else data.get("data", []))
+             if _quarter_date(i) and i.get("xbrl")]
+    # Newest quarter first; within a quarter, the latest (possibly revised) filing first
+    items.sort(key=lambda i: (_quarter_date(i), _broadcast(i)), reverse=True)
+    picked, seen = [], set()
+    for i in items:
+        if _quarter_date(i) not in seen:
+            seen.add(_quarter_date(i))
+            picked.append(i)
+        if len(picked) == 2:
+            break
     quarters = []
-    for item in data if isinstance(data, list) else data.get("data", []):
-        fii = num(item.get("pr_fii") or item.get("fii") or item.get("FII"))
-        dii = num(item.get("pr_dii") or item.get("dii") or item.get("DII"))
-        date = item.get("date") or item.get("period") or item.get("quarter")
-        if date is None or (fii is None and dii is None):
-            continue
-        quarters.append({"quarter": date, "fii": fii, "dii": dii})
-    if not quarters:
-        return None
-    # Keep the two most recent quarters, newest first
-    quarters.sort(key=lambda q: q["quarter"], reverse=True)
-    return quarters[:2]
+    for i in picked:
+        url = i["xbrl"]
+        if url not in cache:
+            cache[url] = parse_shp_xbrl(get(url, kind="page"))
+            time.sleep(DELAY)
+        used.add(url)
+        quarters.append({"quarter": _quarter_date(i).strftime("%d-%b-%Y"), **cache[url]})
+    return quarters or None
 
 
-def build_companies(company_list):
+def _load_cache():
+    try:
+        with open(CACHE_PATH) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_cache(cache, keep=None):
+    if keep is not None:
+        cache = {k: v for k, v in cache.items() if k in keep}
+    with open(CACHE_PATH, "w") as f:
+        json.dump(cache, f, separators=(",", ":"))
+
+
+def build_companies(company_list, prune=False):
+    cache, used = _load_cache(), set()
     out = []
     total = len(company_list)
+    started = time.time()
     for i, c in enumerate(company_list, 1):
         try:
-            qs = fetch_shareholding(c["symbol"])
+            qs = fetch_shareholding(c["symbol"], cache, used)
         except Exception as exc:
             print(f"  skip {c['symbol']}: {exc}", file=sys.stderr)
             qs = None
@@ -253,14 +338,16 @@ def build_companies(company_list):
             entry["latest"] = qs[0]
             if len(qs) > 1:
                 entry["previous"] = qs[1]
-                if qs[0]["fii"] is not None and qs[1]["fii"] is not None:
-                    entry["fii_change"] = round(qs[0]["fii"] - qs[1]["fii"], 2)
-                if qs[0]["dii"] is not None and qs[1]["dii"] is not None:
-                    entry["dii_change"] = round(qs[0]["dii"] - qs[1]["dii"], 2)
+                for k in ("fii", "dii"):
+                    if qs[0][k] is not None and qs[1][k] is not None:
+                        entry[f"{k}_change"] = round(qs[0][k] - qs[1][k], 2)
         out.append(entry)
-        if i % 100 == 0:
-            print(f"  {i}/{total} companies")
+        if i % 50 == 0 or i == total:
+            mins = (time.time() - started) / 60
+            print(f"  {i}/{total} companies, {mins:.0f} min")
+            _save_cache(cache)  # progress survives an interrupted run
         time.sleep(DELAY)
+    _save_cache(cache, keep=used if prune else None)  # full runs drop filings no longer needed
     return out
 
 
@@ -271,10 +358,13 @@ def main():
     merge_daily(fetch_daily())
 
     companies = fetch_company_list()
+    only = [s.strip().upper() for s in os.environ.get("SYMBOLS", "").split(",") if s.strip()]
+    if only:
+        companies = [c for c in companies if c["symbol"] in only]
     if MAX_COMPANIES:
         companies = companies[:MAX_COMPANIES]
     print(f"NSE equity list: {len(companies)} companies")
-    rows = build_companies(companies)
+    rows = build_companies(companies, prune=not (only or MAX_COMPANIES))
     with_data = sum(1 for r in rows if r["latest"])
     with open(os.path.join(DATA, "companies.json"), "w") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",

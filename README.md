@@ -40,6 +40,8 @@ Other local commands:
 python3 scripts/fetch_data.py --check         # 10-second test: can this computer reach NSE? writes nothing
 python3 scripts/fetch_data.py                 # all NSE companies, about 35–60 min at 1 request/sec
 MAX_COMPANIES=50 python3 scripts/fetch_data.py  # quick test
+SYMBOLS=RELIANCE,TCS python3 scripts/fetch_data.py  # only these companies
+python3 scripts/inspect_xbrl.py RELIANCE        # show the raw categories in a filing
 python3 -m http.server 8000                    # then open http://localhost:8000
 ```
 
@@ -47,7 +49,7 @@ python3 -m http.server 8000                    # then open http://localhost:8000
 
 - The fetch has not been tested against live NSE from a home connection yet. Run it once and check the output.
 - NSE's website blocks many non-browser clients and its API paths change from time to time. If the daily run fails, check the logs for HTTP 401/403 and update the headers or endpoints in `scripts/fetch_data.py`.
-- The shareholding field names in `fetch_shareholding()` are best guesses and must be checked against a live response before relying on the company table.
+- Company FII/DII % comes from each quarter's shareholding-pattern XBRL filing on NSE. FII = foreign portfolio investors (Category I + II); DII = all domestic institutions. The first full run downloads about 2 GB and takes a few hours; parsed filings are cached in `data/shp_cache.json`, so later runs only fetch new quarters.
 - BSE daily flows and BSE company shareholding are not fetched yet.
 
 Not investment advice.
