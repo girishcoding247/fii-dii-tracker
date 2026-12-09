@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FII & DII Buying and Selling – India</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>FII &amp; DII Buying and Selling</h1>
+    <p class="sub">NSE listed companies · cash market flows (₹ crore) and shareholding change by quarter</p>
+    <p class="updated" id="updated">Loading data…</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Daily FII / DII cash market activity</h2>
+      <div class="table-wrap">
+        <table id="daily">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>FII Buy</th><th>FII Sell</th><th>FII Net</th>
+              <th>DII Buy</th><th>DII Sell</th><th>DII Net</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note">Green = net buying, red = net selling. Totals are for the whole market, not per company.</p>
+    </section>
+
+    <section>
+      <h2>Companies</h2>
+      <div class="controls">
+        <input id="search" type="search" placeholder="Search symbol or company name…">
+        <select id="sort">
+          <option value="fii_desc">FII change: most bought first</option>
+          <option value="fii_asc">FII change: most sold first</option>
+          <option value="dii_desc">DII change: most bought first</option>
+          <option value="dii_asc">DII change: most sold first</option>
+          <option value="name">Name A–Z</option>
+        </select>
+        <label><input type="checkbox" id="onlyData"> Only companies with data</label>
+      </div>
+      <div class="table-wrap">
+        <table id="companies">
+          <thead>
+            <tr>
+              <th>Symbol</th><th>Company</th>
+              <th>FII %</th><th>FII change</th>
+              <th>DII %</th><th>DII change</th>
+              <th>Quarter</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" id="count"></p>
+    </section>
+  </main>
+
+  <footer>
+    Data: NSE India (public website). Shareholding change = latest quarter minus previous quarter.
+    Not investment advice.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

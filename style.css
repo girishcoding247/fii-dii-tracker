@@ -1,0 +1,115 @@
+:root {
+  --buy: #0a7d3b;
+  --buy-bg: #e3f6ea;
+  --sell: #b42318;
+  --sell-bg: #fde8e6;
+  --flat: #555;
+  --ink: #1d2433;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --bg: #f7f8fa;
+  --card: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.45;
+}
+
+header {
+  background: #14213d;
+  color: #fff;
+  padding: 24px 20px;
+}
+header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+header .sub { margin: 0; opacity: .85; font-size: .95rem; }
+header .updated { margin: 10px 0 0; font-size: .85rem; opacity: .75; }
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+h2 { margin: 0 0 12px; font-size: 1.15rem; }
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .92rem;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+th:first-child, th:nth-child(2), td:first-child, td:nth-child(2) { text-align: left; }
+th {
+  background: #f3f4f6;
+  position: sticky;
+  top: 0;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+tr:hover td { background: #fafafa; }
+
+.buy  { color: var(--buy);  background: var(--buy-bg); font-weight: 600; }
+.sell { color: var(--sell); background: var(--sell-bg); font-weight: 600; }
+.flat { color: var(--flat); }
+td.buy, td.sell { border-radius: 4px; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.controls input[type="search"] {
+  flex: 1 1 260px;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: .95rem;
+}
+.controls select {
+  padding: 9px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: .95rem;
+  background: #fff;
+}
+.controls label { font-size: .9rem; color: var(--muted); }
+
+.note { font-size: .82rem; color: var(--muted); margin: 10px 0 0; }
+.empty { text-align: center; color: var(--muted); padding: 30px 0; }
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: .82rem;
+  padding: 20px;
+}
+
+@media (max-width: 640px) {
+  th, td { padding: 6px 7px; font-size: .82rem; }
+}
