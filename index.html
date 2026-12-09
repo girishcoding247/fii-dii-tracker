@@ -7,42 +7,113 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>FII &amp; DII Buying and Selling</h1>
-    <p class="sub">NSE listed companies · cash market flows (₹ crore) and shareholding change by quarter</p>
-    <p class="updated" id="updated">Loading data…</p>
+  <header class="top">
+    <div class="wrap">
+      <div>
+        <h1>FII &amp; DII flows</h1>
+        <p class="sub">Foreign and domestic institutional buying and selling in NSE cash markets (₹ crore), and how their holdings changed in every listed company.</p>
+      </div>
+      <div class="status" aria-live="polite">
+        <span class="pulse" id="pulse" aria-hidden="true"></span>
+        <span id="status">Loading…</span>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section>
-      <h2>Daily FII / DII cash market activity</h2>
-      <div class="table-wrap">
-        <table id="daily">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>FII Buy</th><th>FII Sell</th><th>FII Net</th>
-              <th>DII Buy</th><th>DII Sell</th><th>DII Net</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+  <main class="wrap" id="main">
+    <!-- One filter row, above everything it scopes -->
+    <div class="filters" role="group" aria-label="Date range">
+      <span class="filter-label">Range</span>
+      <button type="button" data-range="30">1M</button>
+      <button type="button" data-range="90" class="on">3M</button>
+      <button type="button" data-range="182">6M</button>
+      <button type="button" data-range="365">1Y</button>
+      <button type="button" data-range="0">All</button>
+      <span class="legend-inline">
+        <span class="key key-buy"></span>Net buying
+        <span class="key key-sell"></span>Net selling
+      </span>
+    </div>
+
+    <!-- 1. Latest session -->
+    <section class="card latest" aria-labelledby="h-latest">
+      <h2 id="h-latest">Latest session <span class="muted" id="latest-date"></span></h2>
+      <div class="latest-grid">
+        <div class="hero">
+          <div class="hero-label">Net institutional flow (FII + DII)</div>
+          <div class="hero-value" id="hero-value">–</div>
+          <div class="hero-note" id="hero-note"></div>
+        </div>
+        <div class="tiles">
+          <div class="tile" id="tile-fii"></div>
+          <div class="tile" id="tile-dii"></div>
+        </div>
+        <div class="buysell">
+          <div class="chart-title">Bought vs sold</div>
+          <div id="chart-buysell" class="chart"></div>
+        </div>
       </div>
-      <p class="note">Green = net buying, red = net selling. Totals are for the whole market, not per company.</p>
     </section>
 
-    <section>
-      <h2>Companies</h2>
+    <!-- 2. Daily flows: small multiples, FII and DII on one shared scale -->
+    <div class="pair">
+      <section class="card" aria-labelledby="h-fii">
+        <h2 id="h-fii">FII / FPI</h2>
+        <div class="chart-title">Daily net flow</div>
+        <div id="chart-fii-daily" class="chart"></div>
+        <div class="chart-title">Running total over the range</div>
+        <div id="chart-fii-cum" class="chart"></div>
+      </section>
+      <section class="card" aria-labelledby="h-dii">
+        <h2 id="h-dii">DII</h2>
+        <div class="chart-title">Daily net flow</div>
+        <div id="chart-dii-daily" class="chart"></div>
+        <div class="chart-title">Running total over the range</div>
+        <div id="chart-dii-cum" class="chart"></div>
+      </section>
+    </div>
+    <p class="note">FII and DII charts share one scale, so bar heights compare across the two. History grows by one day each trading day.</p>
+
+    <!-- 3. Company holdings -->
+    <section class="card" aria-labelledby="h-comp">
+      <h2 id="h-comp">Company holdings <span class="muted" id="comp-quarter"></span></h2>
+      <p class="note">Change in the share of each company held by FIIs (foreign portfolio investors) and DIIs (domestic institutions), latest quarter vs the one before, in percentage points.</p>
+      <div class="pair inner">
+        <div>
+          <div class="chart-title">FII: companies by direction</div>
+          <div id="seg-fii" class="chart"></div>
+        </div>
+        <div>
+          <div class="chart-title">DII: companies by direction</div>
+          <div id="seg-dii" class="chart"></div>
+        </div>
+      </div>
+      <div class="pair inner">
+        <div>
+          <div class="chart-title">Biggest FII changes</div>
+          <div id="movers-fii" class="chart"></div>
+        </div>
+        <div>
+          <div class="chart-title">Biggest DII changes</div>
+          <div id="movers-dii" class="chart"></div>
+        </div>
+      </div>
+      <p class="note">Click a bar to find that company in the table below.</p>
+    </section>
+
+    <!-- 4. Company table -->
+    <section class="card" aria-labelledby="h-table">
+      <h2 id="h-table">All companies</h2>
       <div class="controls">
-        <input id="search" type="search" placeholder="Search symbol or company name…">
-        <select id="sort">
+        <input id="search" type="search" placeholder="Search symbol or company name…" aria-label="Search companies">
+        <select id="sort" aria-label="Sort companies">
           <option value="fii_desc">FII change: most bought first</option>
           <option value="fii_asc">FII change: most sold first</option>
           <option value="dii_desc">DII change: most bought first</option>
           <option value="dii_asc">DII change: most sold first</option>
           <option value="name">Name A–Z</option>
         </select>
-        <label><input type="checkbox" id="onlyData"> Only companies with data</label>
+        <label><input type="checkbox" id="onlyData" checked> Only companies with data</label>
       </div>
       <div class="table-wrap">
         <table id="companies">
@@ -51,7 +122,7 @@
               <th>Symbol</th><th>Company</th>
               <th>FII %</th><th>FII change</th>
               <th>DII %</th><th>DII change</th>
-              <th>Quarter</th>
+              <th>Promoter %</th><th>Quarter</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -59,13 +130,31 @@
       </div>
       <p class="note" id="count"></p>
     </section>
+
+    <!-- 5. Daily table: the table view behind the charts -->
+    <section class="card" aria-labelledby="h-daily">
+      <h2 id="h-daily">Daily figures</h2>
+      <div class="table-wrap">
+        <table id="daily">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>FII buy</th><th>FII sell</th><th>FII net</th>
+              <th>DII buy</th><th>DII sell</th><th>DII net</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
-  <footer>
-    Data: NSE India (public website). Shareholding change = latest quarter minus previous quarter.
-    Not investment advice.
+  <footer class="wrap">
+    Data: NSE India. NSE publishes FII/DII cash-market figures once a day after market close; company holdings come from quarterly shareholding filings.
+    This page checks for new data every 2 minutes. Not investment advice.
   </footer>
 
+  <div id="tip" role="tooltip" hidden></div>
   <script src="app.js"></script>
 </body>
 </html>
