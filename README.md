@@ -17,7 +17,7 @@ NSE blocks requests from GitHub's servers, so the data is fetched on **your own 
 
 1. Create a GitHub repository and push this folder to it (`main` branch).
 2. In **Settings → Pages**, set the source to **GitHub Actions**.
-3. In **Actions**, run **Update FII/DII data and publish** once with *Run workflow*.
+3. Run `python3 scripts/publish_local.py` on your computer once. Its push starts the **Publish site** workflow in the Actions tab.
 4. The site appears at `https://<your-user>.github.io/<repo>/`.
 
 Run on your computer (after `git clone` of this repo, with git able to push):
