@@ -5,7 +5,7 @@ A static site (GitHub Pages) showing:
 - **Daily FII and DII cash-market activity** (buy, sell, net in ₹ crore). Net buying is green, net selling is red.
 - **Every NSE-listed equity company**, with FII and DII shareholding % from the latest quarter and the change from the previous quarter. Increases are green, decreases are red.
 
-A GitHub Action runs on weekdays after market close, fetches the data, commits it to `data/`, and redeploys the site.
+NSE blocks requests from GitHub's servers, so the data is fetched on **your own computer**. `scripts/publish_local.py` fetches the data, commits it to `data/`, and pushes. Each push to `main` redeploys the site through GitHub Pages.
 
 ## What the data can and cannot show
 
@@ -20,7 +20,21 @@ A GitHub Action runs on weekdays after market close, fetches the data, commits i
 3. In **Actions**, run **Update FII/DII data and publish** once with *Run workflow*.
 4. The site appears at `https://<your-user>.github.io/<repo>/`.
 
-Run locally:
+Run on your computer (after `git clone` of this repo, with git able to push):
+
+```bash
+python3 scripts/publish_local.py    # fetch NSE data, commit, push, redeploy the site
+```
+
+Schedule it after market close on weekdays. On macOS/Linux, add this line with `crontab -e` (times are local):
+
+```
+30 19 * * 1-5 cd /path/to/fii-dii-tracker && python3 scripts/publish_local.py
+```
+
+On Windows, create a Task Scheduler task that runs `python scripts/publish_local.py` in this folder on weekdays at 19:30.
+
+Other local commands:
 
 ```bash
 python3 scripts/fetch_data.py                 # all NSE companies, about 35–60 min at 1 request/sec
@@ -30,6 +44,7 @@ python3 -m http.server 8000                    # then open http://localhost:8000
 
 ## Known limits
 
+- The fetch has not been tested against live NSE from a home connection yet. Run it once and check the output.
 - NSE's website blocks many non-browser clients and its API paths change from time to time. If the daily run fails, check the logs for HTTP 401/403 and update the headers or endpoints in `scripts/fetch_data.py`.
 - The shareholding field names in `fetch_shareholding()` are best guesses and must be checked against a live response before relying on the company table.
 - BSE daily flows and BSE company shareholding are not fetched yet.

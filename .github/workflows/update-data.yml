@@ -1,13 +1,14 @@
-name: Update FII/DII data and publish
+name: Publish site
 
+# Data is fetched on your own computer (scripts/publish_local.py) because NSE blocks
+# GitHub's servers. Each data push to main triggers this deploy.
 on:
-  schedule:
-    # Weekdays at 13:30 UTC (19:00 IST), after NSE publishes the day's FII/DII figures
-    - cron: "30 13 * * 1-5"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -16,39 +17,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
-    runs-on: ubuntu-latest
-    timeout-minutes: 240
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Fetch NSE data
-        run: python3 scripts/fetch_data.py
-
-      - name: Commit updated data
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
-          git diff --cached --quiet || git commit -m "Update FII/DII data"
-          git push
-
   deploy:
-    needs: update
-    # Publish the site even when the data fetch fails, so the site stays up
-    if: always() && needs.update.result != 'cancelled'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: actions/configure-pages@v5
         with:
           enablement: true
