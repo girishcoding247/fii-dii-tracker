@@ -39,6 +39,8 @@ jobs:
 
   deploy:
     needs: update
+    # Publish the site even when the data fetch fails, so the site stays up
+    if: always() && needs.update.result != 'cancelled'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
