@@ -45,11 +45,28 @@ python3 scripts/inspect_xbrl.py RELIANCE        # show the raw categories in a f
 python3 -m http.server 8000                    # then open http://localhost:8000
 ```
 
+## Live F&O board (runs on your computer)
+
+A live market board for the ~210 stocks in NSE's F&O list: rising stocks on top, falling stocks below,
+the top 3 of each as large cards with intraday charts, market breadth (bullish vs bearish counts), and
+today's institutional block and bulk deals. Tiles re-sort and slide into place as prices move; sort by
+% change or by traded value.
+
+```bash
+python3 scripts/live_board.py --check   # test each data source once
+python3 scripts/live_board.py           # start; opens http://localhost:8800
+```
+
+It polls NSE every 30 seconds during market hours (9:15–15:30 IST, Mon–Fri) and every 5 minutes
+outside them. It listens on your own computer only (127.0.0.1). "Rising" and "falling" are price
+moves, not who traded: only block and bulk deals name the buyer or seller.
+
 ## Known limits
 
 - The fetch has not been tested against live NSE from a home connection yet. Run it once and check the output.
 - NSE's website blocks many non-browser clients and its API paths change from time to time. If the daily run fails, check the logs for HTTP 401/403 and update the headers or endpoints in `scripts/fetch_data.py`.
 - Company FII/DII % comes from each quarter's shareholding-pattern XBRL filing on NSE. FII = foreign portfolio investors (Category I + II); DII = all domestic institutions. The first full run downloads about 2 GB and takes a few hours; parsed filings are cached in `data/shp_cache.json`, so later runs only fetch new quarters.
 - BSE daily flows and BSE company shareholding are not fetched yet.
+- The live board's block/bulk deals source has not been checked against a live NSE response yet; run `live_board.py --check`.
 
 Not investment advice.

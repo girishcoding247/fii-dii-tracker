@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""
+Live F&O market board, run on YOUR computer (NSE answers home connections, not cloud servers).
+
+  python scripts/live_board.py          # start, then open http://localhost:8800
+  python scripts/live_board.py --check  # test each data source once and print what it returns
+
+Polls NSE every 30 seconds during market hours (9:15-15:30 IST, Mon-Fri) for every stock in the
+F&O list: price, % change, volume and traded value. Also polls NSE's block and bulk deals (large
+trades that name the buyer or seller) and Yahoo Finance intraday charts for the top movers.
+Listens on 127.0.0.1 only, so nothing is exposed to your network. Standard library only.
+"""
+import datetime as dt
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.parse
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fetch_data as F  # noqa: E402  (reuses its browser-like NSE session and curl fallback)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE_DIR = os.path.join(ROOT, "live")
+PORT = int(os.environ.get("LIVE_PORT", "8800"))
+FNO_URL = ("https://www.nseindia.com/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol="
+           + urllib.parse.quote("SECURITIES IN F&O"))
+DEALS_URL = "https://www.nseindia.com/api/snapshot-capital-market-largedeal"
+YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}.NS?interval=5m&range=1d"
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+TRAIL_POINTS = 60          # recent price points kept per stock for tile sparklines
+INSTITUTION = re.compile(
+    r"FUND|MUTUAL|\bMF\b|INSURANCE|ASSURANCE|\bBANK|PENSION|PROVIDENT|INVESTMENT|ASSET|CAPITAL|SECURITIES|"
+    r"TRUST|\bPLC\b|\bPTE\b|\bLLC\b|\bLP\b|\bS\.?A\.?\b|SOCIETE|MORGAN|GOLDMAN|CITIGROUP|BNP|BOFA|MERRILL|"
+    r"NOMURA|VANGUARD|BLACKROCK|GOVERNMENT|SOVEREIGN|PORTFOLIO|HOLDINGS|PARTNERS|MASTER|OPPORTUNIT", re.I)
+
+STATE = {"stocks": {}, "trail": {}, "deals": [], "intraday": {}, "updated": None, "deals_updated": None,
+         "error": None, "deals_error": None}
+LOCK = threading.Lock()
+
+
+def market_open(now=None):
+    now = now or dt.datetime.now(IST)
+    t = now.hour * 60 + now.minute
+    return now.weekday() < 5 and 9 * 60 + 15 <= t <= 15 * 60 + 30
+
+
+def f(x):
+    try:
+        return float(str(x).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+# ---------- data sources ----------
+def fetch_fno():
+    d = json.loads(F.get(FNO_URL))
+    rows = d["data"]["data"] if isinstance(d.get("data"), dict) else d.get("data", [])
+    out = {}
+    for r in rows:
+        if r.get("series") != "EQ" or not r.get("symbol"):
+            continue
+        out[r["symbol"]] = {
+            "sym": r["symbol"], "name": (r.get("companyName") or r["symbol"]).title(),
+            "ltp": f(r.get("lastPrice")), "pct": f(r.get("pChange")), "chg": f(r.get("change")),
+            "prev": f(r.get("previousClose")), "open": f(r.get("open")),
+            "high": f(r.get("dayHigh")), "low": f(r.get("dayLow")),
+            "volume": f(r.get("totalTradedVolume")) or 0,
+            "value_cr": round((f(r.get("totalTradedValue")) or 0) / 1e7, 2),
+        }
+    return out
+
+
+def fetch_deals():
+    """Block and bulk deals reported today: large trades that name the client."""
+    d = json.loads(F.get(DEALS_URL))
+    out = []
+    for key, kind in (("BLOCK_DEALS_DATA", "Block"), ("BULK_DEALS_DATA", "Bulk")):
+        for r in d.get(key) or []:
+            client = (r.get("clientName") or r.get("client_name") or "").strip()
+            side = str(r.get("buySell") or r.get("buy_sell") or "").upper()
+            qty, price = f(r.get("qty") or r.get("quantity")), f(r.get("watp") or r.get("price"))
+            out.append({
+                "kind": kind, "sym": r.get("symbol"), "name": (r.get("name") or "").title(),
+                "client": client, "side": "BUY" if side.startswith("B") else "SELL" if side.startswith("S") else side,
+                "qty": qty, "price": price,
+                "value_cr": round(qty * price / 1e7, 2) if qty and price else None,
+                "institution": bool(INSTITUTION.search(client)),
+            })
+    out.sort(key=lambda x: x["value_cr"] or 0, reverse=True)
+    return out
+
+
+def fetch_intraday(sym):
+    d = json.loads(F.get(YAHOO_URL.format(urllib.parse.quote(sym)), kind="page"))
+    res = d["chart"]["result"][0]
+    closes = res["indicators"]["quote"][0]["close"]
+    return [[t, c] for t, c in zip(res["timestamp"], closes) if c is not None]
+
+
+# ---------- polling loop ----------
+def poll_forever():
+    last_deals = last_warm = 0
+    while True:
+        now = time.time()
+        try:
+            if now - last_warm > 600:
+                F.warm_up_nse()
+                last_warm = now
+            stocks = fetch_fno()
+            stamp = int(now)
+            with LOCK:
+                STATE["stocks"] = stocks
+                for s, v in stocks.items():
+                    trail = STATE["trail"].setdefault(s, [])
+                    if v["ltp"] is not None and (not trail or trail[-1][1] != v["ltp"]):
+                        trail.append([stamp, v["ltp"]])
+                        del trail[:-TRAIL_POINTS]
+                STATE["updated"] = stamp
+                STATE["error"] = None
+        except Exception as exc:
+            with LOCK:
+                STATE["error"] = str(exc)[:200]
+            last_warm = 0  # re-warm cookies on the next round
+        if now - last_deals > 120:
+            try:
+                deals = fetch_deals()
+                with LOCK:
+                    STATE["deals"], STATE["deals_updated"], STATE["deals_error"] = deals, int(now), None
+            except Exception as exc:
+                with LOCK:
+                    STATE["deals_error"] = str(exc)[:200]
+            last_deals = now
+        refresh_intraday()
+        time.sleep(30 if market_open() else 300)
+
+
+def refresh_intraday():
+    """Yahoo 5-minute charts for the current top 3 gainers and losers (cached 2 minutes)."""
+    with LOCK:
+        ranked = sorted((v for v in STATE["stocks"].values() if v["pct"] is not None), key=lambda v: v["pct"])
+    leaders = [v["sym"] for v in ranked[-3:]] + [v["sym"] for v in ranked[:3]]
+    for sym in leaders:
+        with LOCK:
+            cached = STATE["intraday"].get(sym)
+        if cached and time.time() - cached["at"] < 120:
+            continue
+        try:
+            series = fetch_intraday(sym)
+        except Exception:
+            series = None
+        with LOCK:
+            STATE["intraday"][sym] = {"at": time.time(), "series": series}
+
+
+def snapshot():
+    with LOCK:
+        stocks = []
+        for s, v in STATE["stocks"].items():
+            row = dict(v)
+            row["trail"] = [p[1] for p in STATE["trail"].get(s, [])]
+            intr = STATE["intraday"].get(s)
+            if intr and intr["series"]:
+                row["intraday"] = intr["series"]
+            stocks.append(row)
+        return {"updated": STATE["updated"], "market_open": market_open(), "error": STATE["error"],
+                "stocks": stocks, "deals": STATE["deals"], "deals_updated": STATE["deals_updated"],
+                "deals_error": STATE["deals_error"]}
+
+
+# ---------- local web server ----------
+TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send(self, code, body, ctype):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path = urllib.parse.urlparse(self.path).path
+        if path == "/api/board":
+            return self.send(200, json.dumps(snapshot()).encode(), "application/json")
+        name = "index.html" if path in ("/", "") else os.path.basename(path)
+        file = os.path.join(PAGE_DIR, name)
+        ext = os.path.splitext(name)[1]
+        if ext not in TYPES or not os.path.isfile(file):
+            return self.send(404, b"not found", "text/plain")
+        with open(file, "rb") as fh:
+            self.send(200, fh.read(), TYPES[ext])
+
+
+def check():
+    F.warm_up_nse()
+    for label, fn in (("F&O prices", fetch_fno), ("Block/bulk deals", fetch_deals)):
+        try:
+            data = fn()
+            items = list(data.values()) if isinstance(data, dict) else data
+            print(f"{label}: OK, {len(items)} rows. Example: {items[0] if items else '-'}")
+        except Exception as exc:
+            print(f"{label}: FAILED ({exc})")
+    try:
+        raw = json.loads(F.get(DEALS_URL))
+        print("Deals response keys:", list(raw)[:10])
+        for k, v in raw.items():
+            if isinstance(v, list) and v:
+                print(f"  {k}[0] fields:", sorted(v[0]))
+    except Exception as exc:
+        print("Deals raw: FAILED", exc)
+    try:
+        pts = fetch_intraday("RELIANCE")
+        print(f"Yahoo intraday: OK, {len(pts)} points, last {pts[-1] if pts else '-'}")
+    except Exception as exc:
+        print(f"Yahoo intraday: FAILED ({exc})")
+
+
+def main():
+    if "--check" in sys.argv:
+        return check()
+    threading.Thread(target=poll_forever, daemon=True).start()
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    url = f"http://localhost:{PORT}"
+    print(f"Live board running at {url}  (Ctrl+C to stop)")
+    if "--no-browser" not in sys.argv:
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+
+
+if __name__ == "__main__":
+    main()
