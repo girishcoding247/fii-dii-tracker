@@ -37,6 +37,7 @@ On Windows, create a Task Scheduler task that runs `python scripts/publish_local
 Other local commands:
 
 ```bash
+python3 scripts/fetch_data.py --check         # 10-second test: can this computer reach NSE? writes nothing
 python3 scripts/fetch_data.py                 # all NSE companies, about 35–60 min at 1 request/sec
 MAX_COMPANIES=50 python3 scripts/fetch_data.py  # quick test
 python3 -m http.server 8000                    # then open http://localhost:8000

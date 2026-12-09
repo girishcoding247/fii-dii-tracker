@@ -6,47 +6,167 @@ Outputs (written into ../data/):
   daily.json     – daily FII and DII cash-market buy / sell / net (Rs crore), history merged by date
   companies.json – per-company FII and DII holding % and the change vs the previous quarter
 
-Standard library only, so it runs on a bare GitHub Actions runner with no pip install.
-NSE needs a browser-like session: we first load the homepage to get cookies, then call the API.
+Standard library only (plus the system curl as a fallback), no pip install needed.
+NSE needs a browser-like session: we first visit NSE pages to get cookies, then call the API.
+
+  python scripts/fetch_data.py --check   # 10-second connection test, writes nothing
 """
 import csv
 import datetime as dt
+import gzip
 import io
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from http.cookiejar import CookieJar
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 DELAY = float(os.environ.get("FETCH_DELAY", "1.0"))  # seconds between NSE calls
 MAX_COMPANIES = int(os.environ.get("MAX_COMPANIES", "0"))  # 0 = all (useful for testing)
 
-opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
-opener.addheaders = [("User-Agent", UA), ("Accept", "application/json, text/plain, */*"),
-                     ("Accept-Language", "en-US,en;q=0.9"), ("Referer", "https://www.nseindia.com/")]
+# ---------- HTTP layer ----------
+# NSE sits behind bot protection that rejects requests which don't look like a real browser.
+# We send the same headers Chrome sends, keep cookies between calls, and if Python's own HTTP
+# client is still refused (403), fall back to the system curl (built into Windows 10+), whose
+# network stack looks different to the server.
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+COMMON = {
+    "User-Agent": UA,
+    "Accept-Language": "en-IN,en-GB;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Accept-Encoding": "gzip, deflate",  # no brotli: the standard library cannot decode it
+    "Connection": "keep-alive",
+    "sec-ch-ua": '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": '"Windows"',
+}
+PAGE = {  # a normal page load (address bar navigation)
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Upgrade-Insecure-Requests": "1",
+    "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none", "Sec-Fetch-User": "?1",
+}
+API = {  # a script on an NSE page calling NSE's API
+    "Accept": "application/json, text/plain, */*",
+    "Referer": "https://www.nseindia.com/reports/fii-dii",
+    "X-Requested-With": "XMLHttpRequest",
+    "Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Site": "same-origin",
+}
+
+_jar = CookieJar()
+_opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_jar))
+_curl = shutil.which("curl.exe") or shutil.which("curl")
+_curl_jar = os.path.join(tempfile.gettempdir(), "fii_dii_nse_cookies.txt")
+_use_curl = os.environ.get("NSE_USE_CURL") == "1"
 
 
-def get(url, retries=3):
+class HTTPStatus(Exception):
+    def __init__(self, code, url):
+        super().__init__(f"HTTP {code} for {url}")
+        self.code = code
+
+
+def _decode(body, encoding):
+    if encoding == "gzip":
+        return gzip.decompress(body)
+    if encoding == "deflate":
+        try:
+            return zlib.decompress(body)
+        except zlib.error:
+            return zlib.decompress(body, -zlib.MAX_WBITS)
+    return body
+
+
+def _get_urllib(url, headers):
+    req = urllib.request.Request(url, headers={**COMMON, **headers})
+    try:
+        with _opener.open(req, timeout=30) as r:
+            return _decode(r.read(), r.headers.get("Content-Encoding", ""))
+    except urllib.error.HTTPError as exc:
+        raise HTTPStatus(exc.code, url) from None
+
+
+def _get_curl(url, headers):
+    if not _curl:
+        raise RuntimeError("curl not found on this computer")
+    fd, out = tempfile.mkstemp()
+    os.close(fd)
+    try:
+        cmd = [_curl, "-s", "-L", "--compressed", "--max-time", "30",
+               "-b", _curl_jar, "-c", _curl_jar, "-o", out, "-w", "%{http_code}"]
+        for k, v in {**COMMON, **headers}.items():
+            if k != "Accept-Encoding":  # --compressed sets it
+                cmd += ["-H", f"{k}: {v}"]
+        res = subprocess.run(cmd + [url], capture_output=True, text=True)
+        code = int((res.stdout or "0").strip() or 0)
+        if code != 200:
+            raise HTTPStatus(code, url)
+        with open(out, "rb") as f:
+            return f.read()
+    finally:
+        os.remove(out)
+
+
+def get(url, kind="api", retries=3):
+    """GET a URL like a browser would. kind='page' for HTML pages, 'api' for NSE's JSON API."""
+    global _use_curl
+    headers = PAGE if kind == "page" else API
     last = None
     for attempt in range(retries):
         try:
-            with opener.open(url, timeout=30) as r:
-                return r.read()
-        except Exception as exc:  # network / 401 / 403 from NSE
+            if _use_curl:
+                return _get_curl(url, headers)
+            return _get_urllib(url, headers)
+        except HTTPStatus as exc:
             last = exc
-            time.sleep(2 * (attempt + 1))
+            if exc.code in (401, 403) and not _use_curl and _curl:
+                print(f"  Python's HTTP client got {exc.code}; switching to curl", file=sys.stderr)
+                _use_curl = True
+                warm_up_nse()
+                continue
+        except Exception as exc:  # network errors, timeouts
+            last = exc
+        time.sleep(2 * (attempt + 1))
     raise RuntimeError(f"GET failed {url}: {last}")
 
 
 def warm_up_nse():
-    get("https://www.nseindia.com/")
-    time.sleep(1)
+    """Visit pages the way a person would, to collect NSE's session cookies. Failures are not fatal."""
+    for page in ("https://www.nseindia.com/", "https://www.nseindia.com/reports/fii-dii"):
+        try:
+            (_get_curl if _use_curl else _get_urllib)(page, PAGE)
+        except Exception as exc:
+            print(f"  warm-up {page}: {exc}", file=sys.stderr)
+        time.sleep(1)
+
+
+def check():
+    """Quick connection test: does NSE answer, and which method works? Writes nothing."""
+    global _use_curl
+    url = "https://www.nseindia.com/api/fiidiiTradeReact"
+    methods = [("python", False)] + ([("curl", True)] if _curl else [])
+    ok = False
+    for name, flag in methods:
+        _use_curl = flag
+        warm_up_nse()
+        try:
+            rows = json.loads((_get_curl if flag else _get_urllib)(url, API))
+            print(f"{name}: OK, {len(rows)} rows. Example: {rows[0] if rows else '-'}")
+            ok = True
+        except Exception as exc:
+            print(f"{name}: FAILED ({exc})")
+    if not _curl:
+        print("curl: not installed, not tried")
+    sys.exit(0 if ok else 1)
 
 
 def num(x):
@@ -89,7 +209,7 @@ def merge_daily(new):
 # ---------- 2. Listed companies ----------
 def fetch_company_list():
     # Official NSE equity master list (EQ series = regular equity shares)
-    raw = get("https://archives.nseindia.com/content/equities/EQUITY_L.csv").decode("utf-8-sig")
+    raw = get("https://archives.nseindia.com/content/equities/EQUITY_L.csv", kind="page").decode("utf-8-sig")
     out = []
     for row in csv.DictReader(io.StringIO(raw)):
         row = {k.strip(): (v or "").strip() for k, v in row.items()}
@@ -163,4 +283,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--check" in sys.argv:
+        check()
     main()
