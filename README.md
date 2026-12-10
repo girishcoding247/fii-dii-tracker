@@ -45,12 +45,19 @@ python3 scripts/inspect_xbrl.py RELIANCE        # show the raw categories in a f
 python3 -m http.server 8000                    # then open http://localhost:8000
 ```
 
-## Live F&O board (runs on your computer)
+## Live boards (run on your computer)
 
-A live market board for the ~210 stocks in NSE's F&O list: rising stocks on top, falling stocks below,
-the top 3 of each as large cards with intraday charts, market breadth (bullish vs bearish counts), and
-today's institutional block and bulk deals. Tiles re-sort and slide into place as prices move; sort by
-% change or by traded value.
+Two pages, served by one local script:
+
+- **Institution flows** (`http://localhost:8800`): institutions on the left, grouped as FII, DII and
+  other, with green wires to the stocks they bought and red wires to the stocks they sold. Wire
+  thickness is the deal value, and sparks run along each wire in the direction the money moves.
+  Stocks on the right are stacked net-bought first (largest at the top, shrinking down), then
+  net-sold (smallest first, growing toward the bottom). Hover a name to light up its wires and list
+  everything it bought and sold; click to pin it. Built from NSE block and bulk deals, the only live
+  source that names the buyer or seller. FII / DII is a guess from the client's name.
+- **Price board** (`/prices.html`): the ~210 F&O stocks as tiles, rising on top and falling below,
+  with the top 3 of each as large cards with intraday charts.
 
 ```bash
 python3 scripts/live_board.py --check   # test each data source once

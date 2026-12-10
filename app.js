@@ -256,7 +256,7 @@
     const slot = (W - m.l - m.r) / rows.length;
     const xc = (i) => m.l + slot * i + slot / 2;
     const pts = cum.map((v, i) => [xc(i), y(v)]);
-    // Wash: blue above zero, red below
+    // Wash: green above zero, red below
     const id = "c" + ++clipSeq;
     const defs = svgEl("defs", {}, svg);
     svgEl("rect", { x: 0, y: 0, width: W, height: y(0) }, svgEl("clipPath", { id: id + "a" }, defs));
@@ -309,9 +309,9 @@
     const withChange = state.companies.filter((c) => c[k + "_change"] != null);
     if (!withChange.length) return empty(container, "No company data yet.");
     const parts = [
-      { name: "Holding up", n: withChange.filter((c) => c[k + "_change"] > 0).length, cls: "buy", ink: "#ffffff" },
+      { name: "Holding up", n: withChange.filter((c) => c[k + "_change"] > 0).length, cls: "buy", ink: "var(--on-mark)" },
       { name: "Unchanged", n: withChange.filter((c) => c[k + "_change"] === 0).length, cls: "mid", ink: "var(--mid-ink)" },
-      { name: "Holding down", n: withChange.filter((c) => c[k + "_change"] < 0).length, cls: "sell", ink: "#ffffff" },
+      { name: "Holding down", n: withChange.filter((c) => c[k + "_change"] < 0).length, cls: "sell", ink: "var(--on-mark)" },
     ];
     const total = withChange.length, W = Math.max(260, container.clientWidth), H = 28, gap = 2;
     const svg = svgEl("svg", { width: W, height: H, role: "img",

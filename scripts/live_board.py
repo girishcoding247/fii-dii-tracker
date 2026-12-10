@@ -2,7 +2,7 @@
 """
 Live F&O market board, run on YOUR computer (NSE answers home connections, not cloud servers).
 
-  python scripts/live_board.py          # start, then open http://localhost:8800
+  python scripts/live_board.py          # start, then open http://localhost:8800 (flows; /prices.html for prices)
   python scripts/live_board.py --check  # test each data source once and print what it returns
 
 Polls NSE every 30 seconds during market hours (9:15-15:30 IST, Mon-Fri) for every stock in the
@@ -37,9 +37,20 @@ INSTITUTION = re.compile(
     r"FUND|MUTUAL|\bMF\b|INSURANCE|ASSURANCE|\bBANK|PENSION|PROVIDENT|INVESTMENT|ASSET|CAPITAL|SECURITIES|"
     r"TRUST|\bPLC\b|\bPTE\b|\bLLC\b|\bLP\b|\bS\.?A\.?\b|SOCIETE|MORGAN|GOLDMAN|CITIGROUP|BNP|BOFA|MERRILL|"
     r"NOMURA|VANGUARD|BLACKROCK|GOVERNMENT|SOVEREIGN|PORTFOLIO|HOLDINGS|PARTNERS|MASTER|OPPORTUNIT", re.I)
+# Deals name the client but not its type, so FII vs DII is a guess from the name: a mutual fund or
+# Indian insurer is domestic, then foreign markers win (Norges Bank's pension fund is foreign).
+DOMESTIC_FIRST = re.compile(r"MUTUAL FUND|\bMF\b|A/C .*SCHEME|INSURANCE|LIFE INSURANCE CORPORATION", re.I)
+DOMESTIC = re.compile(
+    r"MUTUAL FUND|\bMF\b|A/C .*SCHEME|INSURANCE|ASSURANCE|PENSION|PROVIDENT|EMPLOYEES|\bLIC\b|"
+    r"\bAIF\b|ALTERNATIVE INVESTMENT|\bBANK OF INDIA\b|STATE BANK", re.I)
+FOREIGN = re.compile(
+    r"\bPTE\b|\bPLC\b|\bLLC\b|\bL\.?P\.?$|\bLP\b|\bINC\b|\bSICAV\b|\bS\.?A\.?\b|\bAG\b|\bGMBH\b|\bN\.?V\.?\b|"
+    r"SINGAPORE|MAURITIUS|CAYMAN|LUXEMBOURG|IRELAND|NETHERLANDS|HONG KONG|ABU DHABI|NORGES|FOREIGN|\bFPI\b|"
+    r"SOCIETE GENERALE|BNP PARIBAS|MORGAN STANLEY|GOLDMAN SACHS|CITIGROUP|MERRILL|NOMURA|VANGUARD|BLACKROCK|"
+    r"JPMORGAN|J\.P\. MORGAN|UBS|BARCLAYS|HSBC GLOBAL|ISHARES|GOVERNMENT OF", re.I)
 
 STATE = {"stocks": {}, "trail": {}, "deals": [], "intraday": {}, "updated": None, "deals_updated": None,
-         "error": None, "deals_error": None}
+         "error": None, "deals_error": None, "deals_date": None, "totals": None}
 LOCK = threading.Lock()
 
 
@@ -54,6 +65,17 @@ def f(x):
         return float(str(x).replace(",", ""))
     except (TypeError, ValueError):
         return None
+
+
+def group_of(client):
+    """FII, DII, Other (an institution of unclear type) or None (looks like a person or small firm)."""
+    if DOMESTIC_FIRST.search(client):
+        return "DII"
+    if FOREIGN.search(client):
+        return "FII"
+    if DOMESTIC.search(client):
+        return "DII"
+    return "Other" if INSTITUTION.search(client) else None
 
 
 # ---------- data sources ----------
@@ -76,8 +98,9 @@ def fetch_fno():
 
 
 def fetch_deals():
-    """Block and bulk deals reported today: large trades that name the client."""
+    """Block and bulk deals reported today: large trades that name the client. Returns (deals, as-of date)."""
     d = json.loads(F.get(DEALS_URL))
+    date = next((str(v) for k, v in d.items() if "date" in k.lower() and isinstance(v, (str, int))), None)
     out = []
     for key, kind in (("BLOCK_DEALS_DATA", "Block"), ("BULK_DEALS_DATA", "Bulk")):
         for r in d.get(key) or []:
@@ -89,10 +112,19 @@ def fetch_deals():
                 "client": client, "side": "BUY" if side.startswith("B") else "SELL" if side.startswith("S") else side,
                 "qty": qty, "price": price,
                 "value_cr": round(qty * price / 1e7, 2) if qty and price else None,
-                "institution": bool(INSTITUTION.search(client)),
+                "institution": bool(INSTITUTION.search(client)), "group": group_of(client),
             })
     out.sort(key=lambda x: x["value_cr"] or 0, reverse=True)
-    return out
+    return out, date
+
+
+def fetch_totals():
+    """Today's provisional FII and DII cash-market totals (NSE publishes them in the evening)."""
+    days = F.fetch_daily()
+    if not days:
+        return None
+    date = max(days, key=lambda d: dt.datetime.strptime(d, "%d-%b-%Y"))
+    return {"date": date, **days[date]}
 
 
 def fetch_intraday(sym):
@@ -104,7 +136,7 @@ def fetch_intraday(sym):
 
 # ---------- polling loop ----------
 def poll_forever():
-    last_deals = last_warm = 0
+    last_deals = last_warm = last_totals = 0
     while True:
         now = time.time()
         try:
@@ -128,13 +160,22 @@ def poll_forever():
             last_warm = 0  # re-warm cookies on the next round
         if now - last_deals > 120:
             try:
-                deals = fetch_deals()
+                deals, date = fetch_deals()
                 with LOCK:
-                    STATE["deals"], STATE["deals_updated"], STATE["deals_error"] = deals, int(now), None
+                    STATE["deals"], STATE["deals_date"] = deals, date
+                    STATE["deals_updated"], STATE["deals_error"] = int(now), None
             except Exception as exc:
                 with LOCK:
                     STATE["deals_error"] = str(exc)[:200]
             last_deals = now
+        if now - last_totals > 600:
+            try:
+                totals = fetch_totals()
+                with LOCK:
+                    STATE["totals"] = totals
+            except Exception:
+                pass
+            last_totals = now
         refresh_intraday()
         time.sleep(30 if market_open() else 300)
 
@@ -169,7 +210,7 @@ def snapshot():
             stocks.append(row)
         return {"updated": STATE["updated"], "market_open": market_open(), "error": STATE["error"],
                 "stocks": stocks, "deals": STATE["deals"], "deals_updated": STATE["deals_updated"],
-                "deals_error": STATE["deals_error"]}
+                "deals_error": STATE["deals_error"], "deals_date": STATE["deals_date"], "totals": STATE["totals"]}
 
 
 # ---------- local web server ----------
@@ -202,7 +243,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def check():
     F.warm_up_nse()
-    for label, fn in (("F&O prices", fetch_fno), ("Block/bulk deals", fetch_deals)):
+    for label, fn in (("F&O prices", fetch_fno), ("Block/bulk deals", lambda: fetch_deals()[0]),
+                      ("FII/DII totals", lambda: [fetch_totals()])):
         try:
             data = fn()
             items = list(data.values()) if isinstance(data, dict) else data
@@ -211,7 +253,10 @@ def check():
             print(f"{label}: FAILED ({exc})")
     try:
         raw = json.loads(F.get(DEALS_URL))
-        print("Deals response keys:", list(raw)[:10])
+        print("Deals response keys:", list(raw)[:12])
+        for k, v in raw.items():
+            if not isinstance(v, (list, dict)):
+                print(f"  {k} = {str(v)[:60]}")
         for k, v in raw.items():
             if isinstance(v, list) and v:
                 print(f"  {k}[0] fields:", sorted(v[0]))

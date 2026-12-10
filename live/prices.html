@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live F&O price board</title>
+  <link rel="stylesheet" href="board.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="title">
+      <h1>Live F&amp;O board</h1>
+      <div class="status" aria-live="polite"><span class="pulse" id="pulse" aria-hidden="true"></span><span id="status">Connecting…</span></div>
+    </div>
+    <div class="breadth" id="breadth" aria-label="Market breadth"></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Order tiles by">
+        <button type="button" data-sort="pct" class="on">% change</button>
+        <button type="button" data-sort="value">Traded value</button>
+      </div>
+      <a class="nav" href="/">Institution flows</a>
+      <label class="theme"><input type="checkbox" id="light"> Light</label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board" aria-label="All F&O stocks">
+      <div class="zone">
+        <div class="zone-h"><span class="key key-buy"></span>Rising <span class="muted" id="n-up"></span></div>
+        <div class="tiles" id="up"></div>
+      </div>
+      <div class="zone">
+        <div class="zone-h"><span class="key key-sell"></span>Falling <span class="muted" id="n-down"></span></div>
+        <div class="tiles" id="down"></div>
+      </div>
+    </section>
+
+    <aside class="leaders" aria-label="Top movers">
+      <div class="zone-h">Top 3 rising</div>
+      <div id="top-up" class="cards"></div>
+      <div class="zone-h">Top 3 falling</div>
+      <div id="top-down" class="cards"></div>
+    </aside>
+  </main>
+
+  <section class="deals" aria-labelledby="h-deals">
+    <div class="deals-h">
+      <h2 id="h-deals">Institutional deals today</h2>
+      <label><input type="checkbox" id="instOnly" checked> Institutions only</label>
+      <span class="muted" id="deals-note"></span>
+    </div>
+    <p class="note">Block deals (large trades in a separate window, reported during the day) and bulk deals (over 0.5% of a company's shares, reported after close) name the buyer or seller. Smaller trades are not disclosed, so this is not every institutional trade.</p>
+    <div class="table-wrap">
+      <table id="deals">
+        <thead><tr><th>Stock</th><th>Client</th><th>Side</th><th>Quantity</th><th>Price</th><th>Value</th><th>Type</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Prices from NSE, refreshed every 30 seconds while this window's script runs; intraday charts from Yahoo Finance.
+    Rising and falling show price moves, not who traded. Not investment advice.
+  </footer>
+
+  <div id="tip" role="tooltip" hidden></div>
+  <script src="board.js"></script>
+</body>
+</html>

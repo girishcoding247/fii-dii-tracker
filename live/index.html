@@ -3,66 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live F&O board</title>
-  <link rel="stylesheet" href="board.css">
+  <title>Institution flows · live</title>
+  <link rel="stylesheet" href="flow.css">
 </head>
 <body>
-  <header class="bar">
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="glass topbar">
     <div class="title">
-      <h1>Live F&amp;O board</h1>
+      <h1>Institution flows</h1>
       <div class="status" aria-live="polite"><span class="pulse" id="pulse" aria-hidden="true"></span><span id="status">Connecting…</span></div>
     </div>
-    <div class="breadth" id="breadth" aria-label="Market breadth"></div>
+    <div class="totals" id="totals" aria-label="Today's FII and DII totals"></div>
     <div class="tools">
-      <div class="seg" role="group" aria-label="Order tiles by">
-        <button type="button" data-sort="pct" class="on">% change</button>
-        <button type="button" data-sort="value">Traded value</button>
+      <div class="seg" role="group" aria-label="Which clients">
+        <button type="button" data-who="inst" class="on">Institutions</button>
+        <button type="button" data-who="all">All clients</button>
       </div>
+      <div class="seg" role="group" aria-label="Deal type">
+        <button type="button" data-kind="all" class="on">All deals</button>
+        <button type="button" data-kind="Block">Block</button>
+        <button type="button" data-kind="Bulk">Bulk</button>
+      </div>
+      <a class="nav" href="prices.html">Price board</a>
       <label class="theme"><input type="checkbox" id="light"> Light</label>
     </div>
   </header>
 
   <main class="layout">
-    <section class="board" aria-label="All F&O stocks">
-      <div class="zone">
-        <div class="zone-h"><span class="key key-buy"></span>Rising <span class="muted" id="n-up"></span></div>
-        <div class="tiles" id="up"></div>
+    <section class="glass flow-card" aria-labelledby="h-flow">
+      <div class="flow-head">
+        <h2 id="h-flow">Who is putting money in, and taking it out</h2>
+        <div class="legend">
+          <span><i class="wire-key buy"></i>Bought: money flowing into the stock</span>
+          <span><i class="wire-key sell"></i>Sold: money flowing out</span>
+          <span class="muted">Wire thickness = deal value. Hover or tap a name.</span>
+        </div>
       </div>
-      <div class="zone">
-        <div class="zone-h"><span class="key key-sell"></span>Falling <span class="muted" id="n-down"></span></div>
-        <div class="tiles" id="down"></div>
-      </div>
+      <div class="flow" id="flow"></div>
+      <div class="empty" id="empty" hidden></div>
     </section>
 
-    <aside class="leaders" aria-label="Top movers">
-      <div class="zone-h">Top 3 rising</div>
-      <div id="top-up" class="cards"></div>
-      <div class="zone-h">Top 3 falling</div>
-      <div id="top-down" class="cards"></div>
-    </aside>
+    <aside class="glass detail" id="detail" aria-live="polite"></aside>
   </main>
 
-  <section class="deals" aria-labelledby="h-deals">
+  <section class="glass deals" aria-labelledby="h-deals">
     <div class="deals-h">
-      <h2 id="h-deals">Institutional deals today</h2>
-      <label><input type="checkbox" id="instOnly" checked> Institutions only</label>
+      <h2 id="h-deals">Every deal behind the wires</h2>
       <span class="muted" id="deals-note"></span>
     </div>
-    <p class="note">Block deals (large trades in a separate window, reported during the day) and bulk deals (over 0.5% of a company's shares, reported after close) name the buyer or seller. Smaller trades are not disclosed, so this is not every institutional trade.</p>
     <div class="table-wrap">
       <table id="deals">
-        <thead><tr><th>Stock</th><th>Client</th><th>Side</th><th>Quantity</th><th>Price</th><th>Value</th><th>Type</th></tr></thead>
+        <thead><tr><th>Institution</th><th>Type</th><th>Side</th><th>Stock</th><th class="num">Value (₹ cr)</th><th class="num">Quantity</th><th class="num">Price</th><th>Deal</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
   </section>
 
   <footer>
-    Prices from NSE, refreshed every 30 seconds while this window's script runs; intraday charts from Yahoo Finance.
-    Rising and falling show price moves, not who traded. Not investment advice.
+    Source: NSE block deals (reported during the day) and bulk deals (trades over 0.5% of a company's shares, reported after close).
+    They name the buyer or seller; smaller trades are not disclosed, so this is not every institutional trade.
+    FII / DII grouping is a guess from the client's name. Totals at the top are NSE's provisional FII/DII figures for the whole market.
+    Not investment advice.
   </footer>
 
   <div id="tip" role="tooltip" hidden></div>
-  <script src="board.js"></script>
+  <script src="flow.js"></script>
 </body>
 </html>

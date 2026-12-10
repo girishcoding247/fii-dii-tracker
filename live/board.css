@@ -4,14 +4,14 @@
   --page: #0b0b0b; --surface: #191919; --surface-2: #222222;
   --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
   --border: rgba(255, 255, 255, 0.10);
-  --buy: #338ced; --sell: #eb6263; --mid: #383838;
+  --buy: #22b467; --sell: #cf3439; --mid: #383838;
 }
 :root[data-theme="light"] {
   color-scheme: light;
   --page: #f9f9f9; --surface: #ffffff; --surface-2: #f3f3f3;
   --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
   --border: rgba(11, 11, 11, 0.10);
-  --buy: #257de0; --sell: #ec4647; --mid: #efefef;
+  --buy: #008a17; --sell: #ec4647; --mid: #efefef;
 }
 
 * { box-sizing: border-box; }
@@ -122,3 +122,5 @@ td .side { display: inline-flex; align-items: center; gap: 6px; font-weight: 600
 #tip .r b { font-variant-numeric: tabular-nums; }
 
 footer { color: var(--ink-2); font-size: .75rem; padding: 0 18px 22px; }
+.nav { font-size: .8rem; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.nav:hover { background: var(--surface-2); }
