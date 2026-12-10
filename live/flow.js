@@ -384,7 +384,11 @@
   function renderEmpty(box) {
     box.replaceChildren();
     const d = state.data;
-    if (!d) { el("b", {}, box, "Connecting to the local script…"); return; }
+    if (!d) {
+      el("b", {}, box, LiveSource.local ? "Connecting to the local script…" : "Waiting for the first published snapshot");
+      if (!LiveSource.local) el("div", {}, box, "The board appears here once the publishing computer runs  python scripts/live_board.py --publish");
+      return;
+    }
     if (d.deals_error && !(d.deals || []).length) {
       el("b", {}, box, "Couldn't load deals from NSE");
       el("div", {}, box, `${d.deals_error}. The script will keep retrying every 2 minutes.`);
@@ -442,11 +446,11 @@
   function setStatus(d, err) {
     const pulse = $("pulse"), st = $("status");
     pulse.className = "pulse";
-    if (err) {
-      pulse.classList.add("err");
-      st.textContent = location.protocol === "file:" || !location.hostname.match(/^(localhost|127\.0\.0\.1)$/)
-        ? "Needs the local script: run  python scripts/live_board.py  and open http://localhost:8800"
-        : "Lost contact with the local script. Retrying…";
+    const pub = LiveSource.describe(d, err);
+    if (pub) {
+      if (pub.cls) pulse.classList.add(pub.cls);
+      else { void pulse.offsetWidth; pulse.classList.add("beat"); }
+      st.textContent = pub.text + (d && d.deals_date ? ` · NSE deals as of ${d.deals_date}` : "");
       return;
     }
     const t = (s) => s ? new Date(s * 1000).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "–";
@@ -472,9 +476,7 @@
 
   async function poll() {
     try {
-      const r = await fetch("/api/board", { cache: "no-store" });
-      if (!r.ok) throw new Error(r.status);
-      state.data = await r.json();
+      state.data = await LiveSource.load();
       setStatus(state.data);
       apply();
     } catch (e) {
@@ -502,5 +504,5 @@
 
   render();
   poll();
-  setInterval(poll, POLL_MS);
+  setInterval(poll, LiveSource.pollMs(POLL_MS));
 })();

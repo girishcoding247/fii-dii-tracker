@@ -182,3 +182,5 @@ tr.flash td { animation: flash 1.6s ease-out 1; }
 footer { color: var(--ink-2); font-size: .8rem; padding-top: 6px; padding-bottom: 28px; }
 
 .tile[hidden] { display: none; }
+.live-link { color: inherit; font-weight: 600; margin-right: 14px; text-underline-offset: 3px; }
+.top .sub + .sub { margin-top: 8px; }

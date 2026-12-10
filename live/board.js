@@ -254,6 +254,12 @@
     const p = $("pulse");
     p.className = "pulse";
     let text;
+    const pub = LiveSource.describe(d, !ok);
+    if (pub) {
+      $("status").textContent = pub.text;
+      if (pub.cls) p.classList.add(pub.cls); else { void p.offsetWidth; p.classList.add("beat"); }
+      return;
+    }
     if (!ok) { text = "Can't reach the local server. Is live_board.py still running?"; p.classList.add("err"); }
     else if (d.error && !d.updated) { text = `NSE not answering yet: ${d.error}`; p.classList.add("err"); }
     else if (!d.updated) text = "Loading first prices…";
@@ -278,8 +284,7 @@
 
   async function poll() {
     try {
-      const r = await fetch("/api/board", { cache: "no-store" });
-      const data = await r.json();
+      const data = await LiveSource.load();
       const changed = data.updated !== state.updated || (data.deals_updated !== (state.data && state.data.deals_updated));
       state.data = data;
       if (changed) { state.updated = data.updated; renderAll(); }
@@ -300,5 +305,5 @@
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => renderCards((state.data && state.data.stocks) || []), 150); });
 
   poll();
-  setInterval(poll, POLL_MS);
+  setInterval(poll, LiveSource.pollMs(POLL_MS));
 })();

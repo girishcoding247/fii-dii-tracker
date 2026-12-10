@@ -68,6 +68,31 @@ It polls NSE every 30 seconds during market hours (9:15–15:30 IST, Mon–Fri) 
 outside them. It listens on your own computer only (127.0.0.1). "Rising" and "falling" are price
 moves, not who traded: only block and bulk deals name the buyer or seller.
 
+### Let other people see the live boards
+
+Run the script with `--publish` on your computer:
+
+```bash
+python scripts/live_board.py --publish
+```
+
+It does everything the normal board does, and every 3 minutes during market hours (every 30 minutes
+after, if anything changed) it pushes a snapshot to this repo's `live-data` branch. Anyone can then open:
+
+- https://girishcoding247.github.io/fii-dii-tracker/live/ (institution flows)
+- https://girishcoding247.github.io/fii-dii-tracker/live/prices.html (price board)
+
+Visitors' pages check for a new snapshot every 2 minutes, so what they see is 2 to 5 minutes behind
+your computer. If your computer is off, they see the last snapshot, marked "publisher offline".
+
+- The push uses your normal `git push` login, so `git push` must already work in this folder.
+- Each push replaces the `live-data` branch with a single commit, so the repo does not grow, and your
+  `main` branch and working folder are never touched.
+- Change the interval with the `LIVE_PUBLISH_SECONDS` environment variable (default 180).
+- To start it automatically on weekdays, add a Windows Task Scheduler task (Mon-Fri, 9:00 am) that runs
+  `python scripts\live_board.py --publish` with "Start in" set to this folder, and keep the computer
+  from sleeping during market hours.
+
 ## Known limits
 
 - The fetch has not been tested against live NSE from a home connection yet. Run it once and check the output.

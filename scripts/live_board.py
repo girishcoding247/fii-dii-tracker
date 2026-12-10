@@ -4,6 +4,8 @@ Live F&O market board, run on YOUR computer (NSE answers home connections, not c
 
   python scripts/live_board.py          # start, then open http://localhost:8800 (flows; /prices.html for prices)
   python scripts/live_board.py --check  # test each data source once and print what it returns
+  python scripts/live_board.py --publish  # also push a snapshot to GitHub every few minutes, so anyone
+                                          # can open the board on the GitHub Pages site
 
 Polls NSE every 30 seconds during market hours (9:15-15:30 IST, Mon-Fri) for every stock in the
 F&O list: price, % change, volume and traded value. Also polls NSE's block and bulk deals (large
@@ -14,6 +16,7 @@ import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 import threading
 import time
@@ -27,6 +30,9 @@ import fetch_data as F  # noqa: E402  (reuses its browser-like NSE session and c
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE_DIR = os.path.join(ROOT, "live")
 PORT = int(os.environ.get("LIVE_PORT", "8800"))
+PUBLISH_EVERY = int(os.environ.get("LIVE_PUBLISH_SECONDS", "180"))   # during market hours
+PUBLISH_IDLE = 1800                                                  # outside them, if anything changed
+PUBLISH_BRANCH = "live-data"
 FNO_URL = ("https://www.nseindia.com/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol="
            + urllib.parse.quote("SECURITIES IN F&O"))
 DEALS_URL = "https://www.nseindia.com/api/snapshot-capital-market-largedeal"
@@ -241,6 +247,73 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200, fh.read(), TYPES[ext])
 
 
+# ---------- publishing to GitHub ----------
+BRANCH_README = b"""# live-data
+
+Written automatically by `python scripts/live_board.py --publish` on the publishing computer.
+Each push replaces this branch with one commit holding the latest `live.json`, so it never grows.
+The live pages on the GitHub Pages site read it from here. Do not commit to this branch.
+"""
+
+
+def git(args, data=None, env=None):
+    r = subprocess.run(["git", *args], cwd=ROOT, input=data, capture_output=True, timeout=180,
+                       env={**os.environ, **(env or {})})
+    if r.returncode:
+        raise RuntimeError((r.stderr or r.stdout).decode(errors="replace").strip()[:300])
+    return r.stdout.decode().strip()
+
+
+def git_identity():
+    """commit-tree needs a name and email; fall back to a neutral one if git has none configured."""
+    env = {}
+    for key, var, default in (("user.name", "NAME", "live-board"), ("user.email", "EMAIL", "live-board@localhost")):
+        try:
+            if git(["config", key]):
+                continue
+        except RuntimeError:
+            pass
+        env[f"GIT_AUTHOR_{var}"] = env[f"GIT_COMMITTER_{var}"] = default
+    return env
+
+
+def push_snapshot(snap, identity):
+    """Replace the live-data branch with a single commit holding live.json. Leaves your checkout alone."""
+    body = json.dumps(snap, separators=(",", ":")).encode()
+    blob = git(["hash-object", "-w", "--stdin"], body)
+    readme = git(["hash-object", "-w", "--stdin"], BRANCH_README)
+    tree = git(["mktree"], f"100644 blob {readme}\tREADME.md\n100644 blob {blob}\tlive.json\n".encode())
+    stamp = dt.datetime.now(IST).strftime("%d %b %Y %H:%M IST")
+    commit = git(["commit-tree", tree, "-m", f"Live board snapshot {stamp}"], env=identity)
+    git(["push", "--force", "--quiet", "origin", f"{commit}:refs/heads/{PUBLISH_BRANCH}"])
+    return len(body)
+
+
+def publish_forever():
+    identity = git_identity()
+    last_at, last_sig = 0, None
+    while True:
+        time.sleep(10)
+        with LOCK:
+            ready = STATE["updated"] or STATE["deals_updated"]
+        if not ready:
+            continue
+        snap = snapshot()
+        sig = json.dumps([snap["deals"], snap["totals"], [(x["sym"], x["ltp"]) for x in snap["stocks"]]])
+        due = PUBLISH_EVERY if market_open() else PUBLISH_IDLE
+        if time.time() - last_at < due or (sig == last_sig and not market_open() and last_at):
+            continue
+        snap["published"] = int(time.time())
+        try:
+            size = push_snapshot(snap, identity)
+            last_at, last_sig = time.time(), sig
+            print(f"{dt.datetime.now(IST):%H:%M:%S} published snapshot ({size // 1024} KB, "
+                  f"{len(snap['deals'])} deals, {len(snap['stocks'])} stocks)")
+        except Exception as exc:
+            last_at = time.time() - due + 60   # retry in a minute
+            print(f"{dt.datetime.now(IST):%H:%M:%S} publish failed: {exc}")
+
+
 def check():
     F.warm_up_nse()
     for label, fn in (("F&O prices", fetch_fno), ("Block/bulk deals", lambda: fetch_deals()[0]),
@@ -273,10 +346,18 @@ def main():
     if "--check" in sys.argv:
         return check()
     threading.Thread(target=poll_forever, daemon=True).start()
+    if "--publish" in sys.argv:
+        try:
+            remote = git(["remote", "get-url", "origin"])
+        except Exception as exc:
+            sys.exit(f"--publish needs this folder to be a git clone with an 'origin' remote ({exc})")
+        print(f"Publishing a snapshot to the '{PUBLISH_BRANCH}' branch of {remote} every "
+              f"{PUBLISH_EVERY // 60} min during market hours (every {PUBLISH_IDLE // 60} min after, if changed).")
+        threading.Thread(target=publish_forever, daemon=True).start()
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = f"http://localhost:{PORT}"
     print(f"Live board running at {url}  (Ctrl+C to stop)")
-    if "--no-browser" not in sys.argv:
+    if "--no-browser" not in sys.argv and "--publish" not in sys.argv:
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
