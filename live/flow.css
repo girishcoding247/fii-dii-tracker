@@ -221,3 +221,14 @@ footer { padding: 4px 22px 26px; font-size: .75rem; color: var(--ink-2); max-wid
   .vbox .right { gap: 8px; padding-right: 8px; }
   .vbox svg.trail { display: none; }
 }
+
+/* ---------- Deals tracker page ---------- */
+.tk-filters { margin-top: 14px; }
+.tk-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 8px; font-size: .8rem; color: var(--ink-2); }
+.tk-row label { display: inline-flex; align-items: center; gap: 6px; }
+.tk-row input, .tk-row select { font: inherit; color: var(--ink); background: var(--glass-2); border: 1px solid var(--edge); border-radius: 8px; padding: 5px 8px; }
+.tk-row .dl { font-weight: 600; cursor: pointer; font-family: inherit; }
+button.nav { font: inherit; font-size: .8rem; cursor: pointer; }
+#chart svg { display: block; width: 100%; }
+.tk-table { max-height: 640px; }
+#more { margin-top: 10px; }

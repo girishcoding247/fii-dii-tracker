@@ -108,6 +108,35 @@ your computer. If your computer is off, they see the last snapshot, marked "publ
   `python scripts\live_board.py --publish` with "Start in" set to this folder, and keep the computer
   from sleeping during market hours.
 
+## Deals tracker (daily history you can download)
+
+`data/deals_history.csv` keeps one row for every bulk and block deal on NSE, one entry per trading day.
+The page `live/tracker.html` filters it, charts it and downloads it (all of it, or just what you filtered).
+
+Each row has:
+
+| Column | Meaning |
+|---|---|
+| date, deal_type, symbol, company | Trading day, Bulk or Block, stock |
+| investor, investor_type, action | Who traded (FII, DII, Other, Individual / other) and BUY or SELL |
+| shares, deal_price, amount_rs, amount_cr | Shares bought or sold, deal price, money in ₹ and ₹ crore |
+| last_price, prev_day_last_price, last_price_change_pct | Last traded price that day, the day before, and % change |
+| close_price, prev_close, close_change_pct | Official close, previous close and % change |
+| total_shares, pct_of_total_shares | Company's total shares and the deal as % of them |
+| day_volume, pct_of_day_volume, delivery_pct | Shares traded that day, the deal's share of it, delivery % |
+| remarks | NSE remarks |
+
+Fill it from your computer (NSE blocks cloud servers):
+
+```bash
+python scripts/deals_tracker.py --from 01-11-2026     # backfill from a date (DD-MM-YYYY)
+python scripts/deals_tracker.py                        # add the days missing since the last entry
+```
+
+It commits and pushes the CSV so the website gets it (add `--no-push` to keep it local). While
+`live_board.py --publish` runs, it adds each trading day automatically after 6:30 pm IST, once NSE posts
+that day's price file. Company share counts are cached in `data/shares_outstanding.json`.
+
 ## Known limits
 
 - The fetch has not been tested against live NSE from a home connection yet. Run it once and check the output.

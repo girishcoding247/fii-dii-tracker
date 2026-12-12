@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deals tracker · daily history</title>
+  <link rel="stylesheet" href="flow.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="glass topbar">
+    <div class="title">
+      <h1>Deals tracker</h1>
+      <div class="status" aria-live="polite"><span class="pulse closed" aria-hidden="true"></span><span id="status">Loading history…</span></div>
+    </div>
+    <div class="totals" id="totals"></div>
+    <div class="tools">
+      <a class="nav" href="./">Institution flows</a>
+      <a class="nav" href="volume.html">High volume (₹)</a>
+      <a class="nav" href="shares.html">Most shares</a>
+      <a class="nav" href="prices.html">Price board</a>
+      <label class="theme"><input type="checkbox" id="light"> Light</label>
+    </div>
+  </header>
+
+  <section class="glass deals tk-filters" aria-label="Filters and downloads">
+    <div class="tk-row">
+      <label>From <input type="date" id="f-from"></label>
+      <label>To <input type="date" id="f-to"></label>
+      <label>Investor <input type="search" id="f-inv" placeholder="e.g. mutual fund"></label>
+      <label>Stock <input type="search" id="f-sym" placeholder="e.g. RELIANCE" size="10"></label>
+      <label>Type <select id="f-type"><option value="">All</option><option>FII</option><option>DII</option><option>Other</option><option>Individual / other</option></select></label>
+      <label>Action <select id="f-act"><option value="">Buy and sell</option><option value="BUY">Buy</option><option value="SELL">Sell</option></select></label>
+      <label>Deal <select id="f-deal"><option value="">Bulk and block</option><option>Bulk</option><option>Block</option></select></label>
+      <label>Min ₹ cr <input type="number" id="f-min" min="0" step="1" style="width: 6em"></label>
+      <button type="button" class="nav" id="f-reset">Clear</button>
+    </div>
+    <div class="tk-row">
+      <a class="nav dl" id="dl-all" href="../data/deals_history.csv" download="deals_history.csv">Download all (CSV)</a>
+      <button type="button" class="nav dl" id="dl-filtered">Download filtered (CSV)</button>
+      <span class="muted" id="count"></span>
+    </div>
+  </section>
+
+  <section class="glass deals" aria-labelledby="h-chart">
+    <div class="deals-h"><h2 id="h-chart">Money bought and sold each day</h2><span class="muted">for the filtered deals · ▲ bought above the line, ▼ sold below</span></div>
+    <div id="chart"></div>
+  </section>
+
+  <section class="glass deals" aria-labelledby="h-table">
+    <div class="deals-h"><h2 id="h-table">Every deal</h2><span class="muted">Click a column to sort</span></div>
+    <div class="table-wrap tk-table">
+      <table id="tbl"><thead></thead><tbody></tbody></table>
+    </div>
+    <button type="button" class="nav" id="more" hidden>Show more</button>
+  </section>
+
+  <footer>
+    One row per NSE bulk or block deal, added after every trading day by the publishing computer
+    (python scripts/live_board.py --publish, or python scripts/deals_tracker.py). Last price and change come from NSE's
+    end-of-day price file; % of total shares uses the company's issued share count. Investor type is a guess from the name.
+    The CSV opens in Excel, Google Sheets or pandas. Not investment advice.
+  </footer>
+
+  <div id="tip" role="tooltip" hidden></div>
+  <script src="tracker.js"></script>
+</body>
+</html>

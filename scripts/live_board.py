@@ -5,7 +5,8 @@ Live F&O market board, run on YOUR computer (NSE answers home connections, not c
   python scripts/live_board.py          # start, then open http://localhost:8800 (flows; /prices.html for prices)
   python scripts/live_board.py --check  # test each data source once and print what it returns
   python scripts/live_board.py --publish  # also push a snapshot to GitHub every few minutes, so anyone
-                                          # can open the board on the GitHub Pages site
+                                          # can open the board on the GitHub Pages site, and save each
+                                          # trading day's deals to data/deals_history.csv (deals_tracker.py)
 
 Polls NSE every 30 seconds during market hours (9:15-15:30 IST, Mon-Fri) for every stock in the
 F&O list: price, % change, volume and traded value. Also polls NSE's block and bulk deals (large
@@ -295,7 +296,8 @@ def snapshot(trail=TRAIL_POINTS):
 
 
 # ---------- local web server ----------
-TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript"}
+TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
+         ".csv": "text/csv; charset=utf-8", ".json": "application/json"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -314,7 +316,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/board":
             return self.send(200, json.dumps(snapshot()).encode(), "application/json")
         name = "index.html" if path in ("/", "") else os.path.basename(path)
-        file = os.path.join(PAGE_DIR, name)
+        folder = os.path.join(ROOT, "data") if path.startswith("/data/") else PAGE_DIR
+        file = os.path.join(folder, name)
         ext = os.path.splitext(name)[1]
         if ext not in TYPES or not os.path.isfile(file):
             return self.send(404, b"not found", "text/plain")
@@ -362,6 +365,26 @@ def push_snapshot(snap, identity):
     commit = git(["commit-tree", tree, "-m", f"Live board snapshot {stamp}"], env=identity)
     git(["push", "--force", "--quiet", "origin", f"{commit}:refs/heads/{PUBLISH_BRANCH}"])
     return len(body)
+
+
+def tracker_forever():
+    """Deals tracker (deals_tracker.py): catch up once at start, then every trading evening from 6:30 pm
+    IST until that day's deals are saved, and push them to GitHub."""
+    import deals_tracker
+    done_for = None
+    first = True
+    while True:
+        now = dt.datetime.now(IST)
+        evening = now.weekday() < 5 and now.hour * 60 + now.minute >= 18 * 60 + 30
+        if first or (evening and done_for != now.date()):
+            try:
+                added = deals_tracker.update(log=say)
+                if now.date() in added or (evening and now.hour >= 23):
+                    done_for = now.date()
+            except Exception as exc:
+                say(f"Deals tracker FAILED - {str(exc)[:200]}")
+            first = False
+        time.sleep(1800)
 
 
 def publish_forever():
@@ -445,6 +468,8 @@ def main():
         print(f"Publishing a snapshot to the '{PUBLISH_BRANCH}' branch of {remote} every "
               f"{PUBLISH_EVERY // 60} min during market hours (every {PUBLISH_IDLE // 60} min after, if changed).")
         threading.Thread(target=publish_forever, daemon=True).start()
+        threading.Thread(target=tracker_forever, daemon=True).start()
+        print("Deals tracker: saves every trading day's bulk / block deals to data/deals_history.csv after 6:30 pm.")
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = f"http://localhost:{PORT}"
     print(f"Live board running at {url}  (Ctrl+C to stop)")
