@@ -32,7 +32,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_data as F  # noqa: E402
-from live_board import group_of  # noqa: E402
+from live_board import group_of, git_identity  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -43,6 +43,7 @@ COLUMNS = ["date", "deal_type", "symbol", "company", "investor", "investor_type"
            "deal_price", "amount_rs", "amount_cr", "last_price", "prev_day_last_price", "last_price_change_pct",
            "close_price", "prev_close", "close_change_pct", "total_shares", "pct_of_total_shares",
            "day_volume", "pct_of_day_volume", "delivery_pct", "remarks"]
+TODAY_URL = "https://www.nseindia.com/api/snapshot-capital-market-largedeal"
 DEALS_URL = "https://www.nseindia.com/api/historicalOR/bulk-block-short-deals?optionType={}&from={}&to={}"
 BHAV_URLS = ["https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{}.csv",
              "https://archives.nseindia.com/products/content/sec_bhavdata_full_{}.csv"]
@@ -98,7 +99,29 @@ def fetch_deals(start, end):
                 })
             time.sleep(1)
         s = e + dt.timedelta(days=1)
+    try:                                              # NSE's history can lag a day behind
+        add_latest_day(out, start, end)
+    except Exception:
+        pass
     return out
+
+
+def add_latest_day(out, start, end):
+    """Fill the latest trading day from NSE's same-day deals list when the history doesn't have it yet."""
+    raw = json.loads(F.get(TODAY_URL))
+    d = dt.datetime.strptime(str(raw.get("as_on_date")).title(), "%d-%b-%Y").date()
+    if not (start <= d <= end) or d in out:
+        return
+    for field, kind in (("BULK_DEALS_DATA", "Bulk"), ("BLOCK_DEALS_DATA", "Block")):
+        for r in raw.get(field) or []:
+            out.setdefault(d, []).append({
+                "deal_type": kind, "symbol": (r.get("symbol") or "").strip(),
+                "company": (r.get("name") or "").strip(),
+                "investor": " ".join(str(r.get("clientName") or "").split()),
+                "action": "BUY" if str(r.get("buySell", "")).upper().startswith("B") else "SELL",
+                "shares": num(r.get("qty")), "deal_price": num(r.get("watp")),
+                "remarks": "" if r.get("remarks") in (None, "-", "") else str(r.get("remarks")).strip(),
+            })
 
 
 _bhav = {}
@@ -262,20 +285,23 @@ def update(start=None, end=None, push=True, log=print):
         added += len(new)
         added_days.append(d)
         log(f"  {d}: {len(rows)} deals ({len(new)} new)")
+    os.makedirs(DATA, exist_ok=True)
     with open(SHARES_CACHE, "w") as fh:
         json.dump(cache, fh, indent=0, sort_keys=True)
-    if not added:
+    if added:
+        save_history(history)
+        log(f"Deals tracker: saved {added} new rows to data/deals_history.csv ({len(history)} in total).")
+    else:
         log("Deals tracker: nothing new.")
-        return added_days
-    save_history(history)
-    log(f"Deals tracker: saved {added} new rows to data/deals_history.csv ({len(history)} in total).")
-    if push:
-        commit_and_push(f"Deals tracker: {', '.join(d.isoformat() for d in added_days[-3:])}", log)
+    if push and os.path.exists(HISTORY):              # also pushes rows saved by an earlier run that failed to push
+        days = ", ".join(d.isoformat() for d in added_days[-3:]) or "catch-up"
+        commit_and_push(f"Deals tracker: {days}", log)
     return added_days
 
 
 def git(*args):
-    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    env = {**os.environ, **git_identity()}             # works even if git has no name/email set
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=300, env=env)
     if r.returncode:
         raise RuntimeError((r.stderr or r.stdout).strip()[:300])
     return r.stdout.strip()
@@ -286,7 +312,7 @@ def commit_and_push(message, log=print):
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode == 0:
         return
     git("commit", "-m", message)
-    git("pull", "--rebase", "-q")
+    git("pull", "--rebase", "--autostash", "-q")
     git("push", "-q")
     log("Deals tracker: pushed to GitHub. The website's tracker page updates in about a minute.")
 
