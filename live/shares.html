@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Most shares traded · live</title>
+  <link rel="stylesheet" href="flow.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="glass topbar">
+    <div class="title">
+      <h1>Most shares traded</h1>
+      <div class="status" aria-live="polite"><span class="pulse" id="pulse" aria-hidden="true"></span><span id="status">Connecting…</span></div>
+    </div>
+    <div class="totals" id="totals" aria-label="Market summary"></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="How many stocks on each side">
+        <button type="button" data-n="15">Top 15</button>
+        <button type="button" data-n="30" class="on">Top 30</button>
+        <button type="button" data-n="60">Top 60</button>
+      </div>
+      <a class="nav" href="./">Institution flows</a>
+      <a class="nav" href="volume.html">High volume (₹)</a>
+      <a class="nav" href="prices.html">Price board</a>
+      <label class="theme"><input type="checkbox" id="light"> Light</label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="glass flow-card" aria-labelledby="h-sh">
+      <div class="flow-head">
+        <h2 id="h-sh">Stocks with the most shares changing hands, and who made named deals in them</h2>
+        <div class="legend">
+          <span><i class="wire-key buy"></i>Institution bought</span>
+          <span><i class="wire-key sell"></i>Institution sold</span>
+          <span class="muted">Box height = shares traded today. ▲ / ▼ = price up / down.</span>
+        </div>
+      </div>
+      <div class="flow" id="flow"></div>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+
+    <aside class="glass detail" id="detail" aria-live="polite"></aside>
+  </main>
+
+  <footer>
+    Shares traded and prices from NSE. Cheap stocks trade far more shares than expensive ones, so this list leans toward low-priced stocks;
+    see "High volume (₹)" for the same view by money traded. Wires show NSE block and bulk deals that name the buyer or seller, only for
+    the stocks on screen; most trading is anonymous, so many stocks have no wire. FII / DII grouping is a guess from the client's name.
+    Not investment advice.
+  </footer>
+
+  <div id="tip" role="tooltip" hidden></div>
+  <script src="source.js"></script>
+  <script src="shares.js"></script>
+</body>
+</html>

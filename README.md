@@ -59,6 +59,10 @@ Two pages, served by one local script:
   whose height is the money traded. Rising stocks on top (largest first), falling stocks below
   (smallest first). "Buying" / "selling pressure" means the price rose / fell on heavy trading; it
   does not say who traded. Stocks with FII / DII block or bulk deals are tagged.
+- **Most shares traded** (`/shares.html`): the same idea by number of shares instead of rupees, laid out
+  like the flow page: stocks on the right (price up on top, most shares first; price down below, fewest
+  first), and institutions with block / bulk deals in those stocks on the left, wired green (bought) or
+  red (sold). Cheap stocks trade the most shares, so this list leans toward low-priced stocks.
 - **Price board** (`/prices.html`): every NSE stock as tiles, rising on top and falling below (top 150
   each, "Show all" for the rest), with the top 3 of each as large cards with intraday charts.
 
@@ -90,6 +94,7 @@ after, if anything changed) it pushes a snapshot to this repo's `live-data` bran
 
 - https://girishcoding247.github.io/fii-dii-tracker/live/ (institution flows)
 - https://girishcoding247.github.io/fii-dii-tracker/live/volume.html (high-volume movers)
+- https://girishcoding247.github.io/fii-dii-tracker/live/shares.html (most shares traded)
 - https://girishcoding247.github.io/fii-dii-tracker/live/prices.html (price board)
 
 Visitors' pages check for a new snapshot every 2 minutes, so what they see is 2 to 5 minutes behind
