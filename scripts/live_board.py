@@ -41,13 +41,16 @@ q = urllib.parse.quote
 # NSE has no single live list of every stock, so the board merges four lists each round
 # (each with a fallback address): together they cover nearly all money traded on NSE.
 SOURCES = [
-    ("Nifty Total Market", "NIFTY TOTAL MARKET", [WATCH + q("NIFTY TOTAL MARKET"), OLD_INDEX + q("NIFTY TOTAL MARKET")]),
+    # Nifty 500 + Nifty Microcap 250 = the 750 stocks of NSE's "Nifty Total Market" (which NSE doesn't serve).
+    ("Nifty 500", "NIFTY 500", [WATCH + q("NIFTY 500"), OLD_INDEX + q("NIFTY 500"), OLD_SPECIAL + q("NIFTY 500")]),
+    ("Microcap 250", "NIFTY MICROCAP 250",
+     [WATCH + q("NIFTY MICROCAP 250"), OLD_INDEX + q("NIFTY MICROCAP 250"), OLD_SPECIAL + q("NIFTY MICROCAP 250")]),
     ("F&O", "SECURITIES IN F&O", [WATCH + q("SECURITIES IN F&O"), OLD_SPECIAL + q("SECURITIES IN F&O")]),
     ("SME", "", ["https://www.nseindia.com/api/live-analysis-emerge"]),
     # "Permitted to Trade" = stocks listed on other exchanges (mostly BSE) that also trade on NSE.
     ("Permitted to trade", "PERMITTED TO TRADE", [WATCH + q("PERMITTED TO TRADE"), OLD_SPECIAL + q("PERMITTED TO TRADE")]),
 ]
-FNO_URL = SOURCES[1][2][0]
+FNO_URL = next(urls[0] for name, _, urls in SOURCES if name == "F&O")
 SERIES = {"EQ", "BE", "BZ", "SM", "ST"}   # regular, trade-for-trade and SME equity
 DEALS_URL = "https://www.nseindia.com/api/snapshot-capital-market-largedeal"
 YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}.NS?interval=5m&range=1d"
@@ -227,8 +230,8 @@ def poll_forever():
                 STATE["updated"] = stamp
                 STATE["error"] = None
             got, missed = fetch_stocks.last
-            report(f"NSE prices: {len(stocks)} stocks ({', '.join(got)})"
-                   + (f"; not answering: {', '.join(m.split(':')[0] for m in missed)}" if missed else ""), None)
+            report(f"NSE prices: {len(stocks)} stocks ({', '.join(got)}"
+                   + (f"; no answer for {', '.join(m.split(':')[0] for m in missed)}" if missed else "") + ")", None)
         except Exception as exc:
             with LOCK:
                 STATE["error"] = str(exc)[:200]
