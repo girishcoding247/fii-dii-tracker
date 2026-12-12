@@ -34,15 +34,19 @@ PUBLISH_EVERY = int(os.environ.get("LIVE_PUBLISH_SECONDS", "180"))   # during ma
 PUBLISH_IDLE = 1800                                                  # outside them, if anything changed
 PUBLISH_BRANCH = "live-data"
 WATCH = "https://www.nseindia.com/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol="
-OLD_WATCH = "https://www.nseindia.com/api/equity-stockIndex?index="
-# Stock lists, best first. "Permitted to Trade" is every stock trading on NSE today (~2,000);
-# if NSE refuses it, fall back to the F&O list (~210).
-UNIVERSES = [
-    ("All NSE stocks", WATCH + urllib.parse.quote("PERMITTED TO TRADE")),
-    ("All NSE stocks", OLD_WATCH + urllib.parse.quote("PERMITTED TO TRADE")),
-    ("F&O stocks", WATCH + urllib.parse.quote("SECURITIES IN F&O")),
+OLD_INDEX = "https://www.nseindia.com/api/equity-stockIndices?index="
+OLD_SPECIAL = "https://www.nseindia.com/api/equity-stockIndex?index="
+q = urllib.parse.quote
+# NSE has no single live list of every stock, so the board merges four lists each round
+# (each with a fallback address): together they cover nearly all money traded on NSE.
+SOURCES = [
+    ("Nifty Total Market", "NIFTY TOTAL MARKET", [WATCH + q("NIFTY TOTAL MARKET"), OLD_INDEX + q("NIFTY TOTAL MARKET")]),
+    ("F&O", "SECURITIES IN F&O", [WATCH + q("SECURITIES IN F&O"), OLD_SPECIAL + q("SECURITIES IN F&O")]),
+    ("SME", "", ["https://www.nseindia.com/api/live-analysis-emerge"]),
+    # "Permitted to Trade" = stocks listed on other exchanges (mostly BSE) that also trade on NSE.
+    ("Permitted to trade", "PERMITTED TO TRADE", [WATCH + q("PERMITTED TO TRADE"), OLD_SPECIAL + q("PERMITTED TO TRADE")]),
 ]
-FNO_URL = UNIVERSES[2][1]
+FNO_URL = SOURCES[1][2][0]
 SERIES = {"EQ", "BE", "BZ", "SM", "ST"}   # regular, trade-for-trade and SME equity
 DEALS_URL = "https://www.nseindia.com/api/snapshot-capital-market-largedeal"
 YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}.NS?interval=5m&range=1d"
@@ -118,29 +122,35 @@ def parse_stocks(d, index_name=""):
     return out
 
 
-_universe = {"i": 0, "retry": 0}
+_works = {}   # source name -> index of the address that answered last time
 
 
 def fetch_stocks():
-    """Prices for the widest stock list NSE will give us. Returns (stocks, label).
-    After falling back to a smaller list, tries the bigger ones again every 30 minutes."""
-    if _universe["i"] and time.time() > _universe["retry"]:
-        _universe["i"] = 0
-    errors = []
-    for i in range(_universe["i"], len(UNIVERSES)):
-        label, url = UNIVERSES[i]
-        try:
-            stocks = parse_stocks(json.loads(F.get(url)), urllib.parse.unquote(url.rsplit("=", 1)[1]))
-            if len(stocks) < 20:
-                raise ValueError(f"only {len(stocks)} stocks")
-        except Exception as exc:
-            errors.append(f"{label}: {str(exc)[:120]}")
-            continue
-        if i and i != _universe["i"]:
-            _universe["retry"] = time.time() + 1800
-        _universe["i"] = i
-        return stocks, label
-    raise RuntimeError(" | ".join(errors))
+    """Merge every list NSE answers. Returns (stocks, label). Raises only if all lists fail."""
+    merged, got, errors = {}, [], []
+    for name, index, urls in SOURCES:
+        order = sorted(range(len(urls)), key=lambda i: i != _works.get(name, 0))
+        last = None
+        for i in order:
+            try:
+                rows = parse_stocks(json.loads(F.get(urls[i])), index)
+                if not rows:
+                    raise ValueError("empty list")
+            except Exception as exc:
+                last = f"{name}: {str(exc)[:100]}"
+                continue
+            _works[name] = i
+            for sym, row in rows.items():
+                merged.setdefault(sym, row)
+            got.append(f"{name} {len(rows)}")
+            last = None
+            break
+        if last:
+            errors.append(last)
+    if not merged:
+        raise RuntimeError(" | ".join(errors))
+    fetch_stocks.last = (got, errors)
+    return merged, "NSE stocks"
 
 
 def fetch_fno():
@@ -215,7 +225,9 @@ def poll_forever():
                         del trail[:-TRAIL_POINTS]
                 STATE["updated"] = stamp
                 STATE["error"] = None
-            report(f"NSE prices: {universe} ({len(stocks)})", None)
+            got, missed = fetch_stocks.last
+            report(f"NSE prices: {len(stocks)} stocks ({', '.join(got)})"
+                   + (f"; not answering: {', '.join(m.split(':')[0] for m in missed)}" if missed else ""), None)
         except Exception as exc:
             with LOCK:
                 STATE["error"] = str(exc)[:200]
@@ -381,13 +393,20 @@ def publish_forever():
 
 def check():
     F.warm_up_nse()
-    for label, url in UNIVERSES:
+    for label, index, urls in SOURCES:
+        for url in urls:
+            try:
+                got = parse_stocks(json.loads(F.get(url)), index)
+                ex = next(iter(got.values()), "-")
+                print(f"{label} via {url.split('/api/')[1][:45]}: OK, {len(got)} stocks. Example: {ex}")
+            except Exception as exc:
+                print(f"{label} via {url.split('/api/')[1][:45]}: FAILED ({str(exc)[:150]})")
+    for key in ("gainers", "loosers"):   # NSE spells it "loosers"; checking for an all-stocks view
         try:
-            got = parse_stocks(json.loads(F.get(url)), urllib.parse.unquote(url.rsplit("=", 1)[1]))
-            ex = next(iter(got.values()), "-")
-            print(f"{label} via {url.split('/api/')[1][:40]}: OK, {len(got)} stocks. Example: {ex}")
+            raw = json.loads(F.get(f"https://www.nseindia.com/api/live-analysis-variations?index={key}"))
+            print(f"Variations {key}:", {k: len(v.get("data", [])) for k, v in raw.items() if isinstance(v, dict)})
         except Exception as exc:
-            print(f"{label} via {url.split('/api/')[1][:40]}: FAILED ({str(exc)[:150]})")
+            print(f"Variations {key}: FAILED ({str(exc)[:100]})")
     for label, fn in (("Block/bulk deals", lambda: fetch_deals()[0]),
                       ("FII/DII totals", lambda: [fetch_totals()])):
         try:

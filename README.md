@@ -62,8 +62,10 @@ Two pages, served by one local script:
 - **Price board** (`/prices.html`): every NSE stock as tiles, rising on top and falling below (top 150
   each, "Show all" for the rest), with the top 3 of each as large cards with intraday charts.
 
-Prices cover every stock trading on NSE (the "Permitted to Trade" list, about 2,000). If NSE refuses that
-list, the script falls back to the ~210 F&O stocks and tries the full list again every 30 minutes.
+NSE has no single live list of every stock, so each round the script merges four NSE lists: Nifty Total
+Market (the ~750 largest stocks), F&O stocks, all SME stocks, and "Permitted to Trade" (stocks listed on
+other exchanges, mostly BSE, that also trade on NSE). Together they cover nearly all money traded on NSE;
+small mainboard companies outside the Nifty Total Market index are not included.
 `--check` shows which lists work from your connection.
 
 ```bash
