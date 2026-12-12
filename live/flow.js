@@ -42,7 +42,7 @@
   };
   // NSE names are all capitals. Title-case them but keep acronyms (HDFC, SBI, LLP, BNP): short, at most one vowel.
   const SMALL = new Set("OF THE AND ON FOR IN TO AT BY A AN AC A/C".split(" "));
-  const WORDS = new Set("LTD LTD. FUND BANK ASIA LIFE INDIA TRUST CORP PTE PTE. GLOBAL CAP SMALL LARGE MID STOCK GROUP CO. CO".split(" "));
+  const WORDS = new Set("LTD LTD. FUND BANK ASIA LIFE INDIA TRUST CORP PTE PTE. GLOBAL CAP SMALL LARGE MID STOCK GROUP CO. CO SACHS".split(" "));
   const title = (s) => s.split(/(\s+)/).map((t, i) => {
     const bare = t.replace(/[(),.-]/g, "");
     if (!/[A-Z]/.test(t)) return t;
@@ -163,14 +163,15 @@
     layout(m.sections, (H - rightH) / 2, () => {});
 
     // Port positions: buys stacked on top of each node, sells below, ordered by the far end.
-    const lw = (l) => Math.max(1.2, l.value * k);
+    // Every wire is the same width; the money is in the boxes and the tooltip.
+    const WIRE = small ? 1.6 : 2;
     for (const i of m.insts.values()) stackPorts(i, "a", (l) => l.comp.y + l.comp.h / 2);
     for (const c of m.comps.values()) stackPorts(c, "b", (l) => l.inst.y + l.inst.h / 2);
     function stackPorts(node, end, other) {
       const ls = node.links.slice().sort((p, q) => (p.side === q.side ? other(p) - other(q) : p.side === "buy" ? -1 : 1));
-      const total = ls.reduce((s, l) => s + lw(l), 0);
-      let y = node.y + Math.max(0, (node.h - total) / 2);
-      for (const l of ls) { l[end] = y + lw(l) / 2; y += lw(l); }
+      const step = Math.min(6, Math.max(WIRE + 1, (node.h - 4) / ls.length));
+      let y = node.y + Math.max(0, (node.h - step * ls.length) / 2);
+      for (const l of ls) { l[end] = y + step / 2; y += step; }
     }
 
     // Wires
@@ -179,12 +180,11 @@
     for (const l of m.links.sort((p, q) => q.value - p.value)) {
       const xm = (x0 + x1) / 2;
       const d = `M${x0},${l.a} C${xm},${l.a} ${xm},${l.b} ${x1},${l.b}`;
-      const w = lw(l);
-      const path = sv("path", { d, class: `wire ${l.side}`, "stroke-width": w.toFixed(2) }, wiresG);
+      const path = sv("path", { d, class: `wire ${l.side}`, "stroke-width": WIRE }, wiresG);
       if (!state.seen.has(l.key)) path.classList.add("enter");
       l.el = path;
       if (!reduce) {
-        l.spark = sv("path", { d, class: `spark ${l.side}`, "stroke-width": Math.min(3.5, Math.max(1.4, w * 0.45)).toFixed(2) }, sparksG);
+        l.spark = sv("path", { d, class: `spark ${l.side}`, "stroke-width": WIRE }, sparksG);
         // Faster sparks for bigger money.
         l.spark.style.animationDuration = (2.2 - Math.min(1.4, Math.log10(1 + l.value) * 0.55)).toFixed(2) + "s";
       }
@@ -313,7 +313,7 @@
       const st = (state.data.stocks || []).find((s) => s.sym === n.sym);
       if (st && st.ltp != null) {
         const b = el("span", { class: "badge" }, h, `₹${fmtNum(st.ltp, 2)} ${st.pct >= 0 ? "▲" : "▼"} ${Math.abs(st.pct).toFixed(2)}%`);
-        b.title = "Live price (F&O stocks only)";
+        b.title = "Live NSE price";
       }
       if (n.name) el("div", { class: "muted" }, box, title(n.name));
     }
@@ -480,6 +480,7 @@
       setStatus(state.data);
       apply();
     } catch (e) {
+      console.error(e);
       setStatus(null, e);
       if (!state.data) { state.model = null; render(); }
     }

@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live F&O price board</title>
+  <title>Live NSE price board</title>
   <link rel="stylesheet" href="board.css">
 </head>
 <body>
   <header class="bar">
     <div class="title">
-      <h1>Live F&amp;O board</h1>
+      <h1>Live NSE price board</h1>
       <div class="status" aria-live="polite"><span class="pulse" id="pulse" aria-hidden="true"></span><span id="status">Connecting…</span></div>
     </div>
     <div class="breadth" id="breadth" aria-label="Market breadth"></div>
@@ -19,18 +19,19 @@
         <button type="button" data-sort="value">Traded value</button>
       </div>
       <a class="nav" href="./">Institution flows</a>
+      <a class="nav" href="volume.html">High volume</a>
       <label class="theme"><input type="checkbox" id="light"> Light</label>
     </div>
   </header>
 
   <main class="layout">
-    <section class="board" aria-label="All F&O stocks">
+    <section class="board" aria-label="All stocks">
       <div class="zone">
-        <div class="zone-h"><span class="key key-buy"></span>Rising <span class="muted" id="n-up"></span></div>
+        <div class="zone-h"><span class="key key-buy"></span>Rising <span class="muted" id="n-up"></span> <button type="button" class="more" data-zone="up" hidden></button></div>
         <div class="tiles" id="up"></div>
       </div>
       <div class="zone">
-        <div class="zone-h"><span class="key key-sell"></span>Falling <span class="muted" id="n-down"></span></div>
+        <div class="zone-h"><span class="key key-sell"></span>Falling <span class="muted" id="n-down"></span> <button type="button" class="more" data-zone="down" hidden></button></div>
         <div class="tiles" id="down"></div>
       </div>
     </section>

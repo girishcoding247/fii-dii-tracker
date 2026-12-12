@@ -124,3 +124,5 @@ td .side { display: inline-flex; align-items: center; gap: 6px; font-weight: 600
 footer { color: var(--ink-2); font-size: .75rem; padding: 0 18px 22px; }
 .nav { font-size: .8rem; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
 .nav:hover { background: var(--surface-2); }
+.more { font: inherit; font-size: .75rem; margin-left: 8px; padding: 2px 9px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--ink); cursor: pointer; }
+.more:hover { background: var(--surface-2); }

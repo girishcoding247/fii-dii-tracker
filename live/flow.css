@@ -179,3 +179,45 @@ footer { padding: 4px 22px 26px; font-size: .75rem; color: var(--ink-2); max-wid
   .deals { margin: 0 8px 8px; }
   .stat { min-width: 0; flex: 1 1 130px; }
 }
+
+/* ---------- High-volume page ---------- */
+.vstack { display: flex; flex-direction: column; gap: 5px; padding: 4px 0 8px; }
+.vsec { display: flex; align-items: baseline; gap: 10px; margin: 12px 2px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.vsec:first-child { margin-top: 2px; }
+.vbox {
+  position: relative; display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: stretch; gap: 0 14px;
+  border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; cursor: pointer;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tint) var(--alpha), transparent), var(--glass) 70%);
+  transition: height .6s cubic-bezier(.2, .7, .2, 1), opacity .25s, border-color .2s;
+}
+.vbox:hover, .vbox.hi { border-color: var(--edge-hi); }
+.vbox.pinned { border-color: var(--ink); }
+.vbox:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.vstack.focusing .vbox:not(.hi) { opacity: .45; }
+.vbox .strip { background: var(--tint); }
+.vbox .main { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 2px 0; }
+.vbox .line1 { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.vbox .sym { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vbox .nm { color: var(--ink-2); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vbox .meta { color: var(--ink-2); font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vbox .chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+.vbox .chip { font-size: .68rem; font-weight: 700; border: 1px solid var(--edge-hi); border-radius: 6px; padding: 0 6px; display: inline-flex; align-items: center; gap: 4px; }
+.vbox .right { display: flex; align-items: center; gap: 14px; padding-right: 14px; }
+.vbox .chg { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; align-items: center; }
+.vbox .val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vbox .val small { display: block; color: var(--ink-2); font-size: .72rem; }
+.vbox svg.trail { display: block; }
+.trail path { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.trail .up { stroke: var(--buy); }
+.trail .down { stroke: var(--sell); }
+.chart-big { margin: 8px 0 2px; }
+.chart-big .base { stroke: var(--edge-hi); stroke-dasharray: 3 3; }
+.rangebar { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: .72rem; color: var(--ink-2); margin: 8px 0; font-variant-numeric: tabular-nums; }
+.rangebar .track { position: relative; height: 4px; border-radius: 2px; background: var(--glass-hi); }
+.rangebar .track b { position: absolute; top: -4px; width: 3px; height: 12px; border-radius: 2px; background: var(--ink); transform: translateX(-1px); }
+@media (prefers-reduced-motion: reduce) { .vbox { transition: none; } }
+@media (max-width: 600px) {
+  .vbox { gap: 0 8px; grid-template-columns: 8px minmax(0, 1fr) auto; }
+  .vbox .right { gap: 8px; padding-right: 8px; }
+  .vbox svg.trail { display: none; }
+}

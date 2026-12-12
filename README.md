@@ -50,14 +50,21 @@ python3 -m http.server 8000                    # then open http://localhost:8000
 Two pages, served by one local script:
 
 - **Institution flows** (`http://localhost:8800`): institutions on the left, grouped as FII, DII and
-  other, with green wires to the stocks they bought and red wires to the stocks they sold. Wire
-  thickness is the deal value, and sparks run along each wire in the direction the money moves.
+  other, with green wires to the stocks they bought and red wires to the stocks they sold. Sparks run along each wire in the direction the money moves.
   Stocks on the right are stacked net-bought first (largest at the top, shrinking down), then
   net-sold (smallest first, growing toward the bottom). Hover a name to light up its wires and list
   everything it bought and sold; click to pin it. Built from NSE block and bulk deals, the only live
   source that names the buyer or seller. FII / DII is a guess from the client's name.
-- **Price board** (`/prices.html`): the ~210 F&O stocks as tiles, rising on top and falling below,
-  with the top 3 of each as large cards with intraday charts.
+- **High-volume movers** (`/volume.html`): the stocks with the most rupees traded today, as boxes
+  whose height is the money traded. Rising stocks on top (largest first), falling stocks below
+  (smallest first). "Buying" / "selling pressure" means the price rose / fell on heavy trading; it
+  does not say who traded. Stocks with FII / DII block or bulk deals are tagged.
+- **Price board** (`/prices.html`): every NSE stock as tiles, rising on top and falling below (top 150
+  each, "Show all" for the rest), with the top 3 of each as large cards with intraday charts.
+
+Prices cover every stock trading on NSE (the "Permitted to Trade" list, about 2,000). If NSE refuses that
+list, the script falls back to the ~210 F&O stocks and tries the full list again every 30 minutes.
+`--check` shows which lists work from your connection.
 
 ```bash
 python3 scripts/live_board.py --check   # test each data source once
@@ -80,6 +87,7 @@ It does everything the normal board does, and every 3 minutes during market hour
 after, if anything changed) it pushes a snapshot to this repo's `live-data` branch. Anyone can then open:
 
 - https://girishcoding247.github.io/fii-dii-tracker/live/ (institution flows)
+- https://girishcoding247.github.io/fii-dii-tracker/live/volume.html (high-volume movers)
 - https://girishcoding247.github.io/fii-dii-tracker/live/prices.html (price board)
 
 Visitors' pages check for a new snapshot every 2 minutes, so what they see is 2 to 5 minutes behind

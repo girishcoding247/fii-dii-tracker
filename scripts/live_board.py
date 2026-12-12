@@ -33,12 +33,22 @@ PORT = int(os.environ.get("LIVE_PORT", "8800"))
 PUBLISH_EVERY = int(os.environ.get("LIVE_PUBLISH_SECONDS", "180"))   # during market hours
 PUBLISH_IDLE = 1800                                                  # outside them, if anything changed
 PUBLISH_BRANCH = "live-data"
-FNO_URL = ("https://www.nseindia.com/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol="
-           + urllib.parse.quote("SECURITIES IN F&O"))
+WATCH = "https://www.nseindia.com/api/NextApi/apiClient/marketWatchApi?functionName=getIndicesData&symbol="
+OLD_WATCH = "https://www.nseindia.com/api/equity-stockIndex?index="
+# Stock lists, best first. "Permitted to Trade" is every stock trading on NSE today (~2,000);
+# if NSE refuses it, fall back to the F&O list (~210).
+UNIVERSES = [
+    ("All NSE stocks", WATCH + urllib.parse.quote("PERMITTED TO TRADE")),
+    ("All NSE stocks", OLD_WATCH + urllib.parse.quote("PERMITTED TO TRADE")),
+    ("F&O stocks", WATCH + urllib.parse.quote("SECURITIES IN F&O")),
+]
+FNO_URL = UNIVERSES[2][1]
+SERIES = {"EQ", "BE", "BZ", "SM", "ST"}   # regular, trade-for-trade and SME equity
 DEALS_URL = "https://www.nseindia.com/api/snapshot-capital-market-largedeal"
 YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}.NS?interval=5m&range=1d"
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 TRAIL_POINTS = 60          # recent price points kept per stock for tile sparklines
+SNAP_TRAIL = 24            # of those, how many go into the published snapshot (keeps it small)
 INSTITUTION = re.compile(
     r"FUND|MUTUAL|\bMF\b|INSURANCE|ASSURANCE|\bBANK|PENSION|PROVIDENT|INVESTMENT|ASSET|CAPITAL|SECURITIES|"
     r"TRUST|\bPLC\b|\bPTE\b|\bLLC\b|\bLP\b|\bS\.?A\.?\b|SOCIETE|MORGAN|GOLDMAN|CITIGROUP|BNP|BOFA|MERRILL|"
@@ -56,7 +66,8 @@ FOREIGN = re.compile(
     r"JPMORGAN|J\.P\. MORGAN|UBS|BARCLAYS|HSBC GLOBAL|ISHARES|GOVERNMENT OF", re.I)
 
 STATE = {"stocks": {}, "trail": {}, "deals": [], "intraday": {}, "updated": None, "deals_updated": None,
-         "error": None, "deals_error": None, "deals_date": None, "totals": None, "rounds": 0}
+         "error": None, "deals_error": None, "deals_date": None, "totals": None, "rounds": 0,
+         "universe": None}
 LOCK = threading.Lock()
 
 
@@ -85,15 +96,19 @@ def group_of(client):
 
 
 # ---------- data sources ----------
-def fetch_fno():
-    d = json.loads(F.get(FNO_URL))
+def parse_stocks(d, index_name=""):
     rows = d["data"]["data"] if isinstance(d.get("data"), dict) else d.get("data", [])
     out = {}
     for r in rows:
-        if r.get("series") != "EQ" or not r.get("symbol"):
+        sym = r.get("symbol")
+        series = r.get("series") or (r.get("meta") or {}).get("series") or "EQ"
+        if isinstance(series, list):
+            series = series[0] if series else "EQ"
+        if not sym or r.get("priority") == 1 or sym.upper() == index_name.upper() or series not in SERIES:
             continue
-        out[r["symbol"]] = {
-            "sym": r["symbol"], "name": (r.get("companyName") or r["symbol"]).title(),
+        name = r.get("companyName") or (r.get("meta") or {}).get("companyName") or sym
+        out[sym] = {
+            "sym": sym, "name": str(name).title(),
             "ltp": f(r.get("lastPrice")), "pct": f(r.get("pChange")), "chg": f(r.get("change")),
             "prev": f(r.get("previousClose")), "open": f(r.get("open")),
             "high": f(r.get("dayHigh")), "low": f(r.get("dayLow")),
@@ -101,6 +116,35 @@ def fetch_fno():
             "value_cr": round((f(r.get("totalTradedValue")) or 0) / 1e7, 2),
         }
     return out
+
+
+_universe = {"i": 0, "retry": 0}
+
+
+def fetch_stocks():
+    """Prices for the widest stock list NSE will give us. Returns (stocks, label).
+    After falling back to a smaller list, tries the bigger ones again every 30 minutes."""
+    if _universe["i"] and time.time() > _universe["retry"]:
+        _universe["i"] = 0
+    errors = []
+    for i in range(_universe["i"], len(UNIVERSES)):
+        label, url = UNIVERSES[i]
+        try:
+            stocks = parse_stocks(json.loads(F.get(url)), urllib.parse.unquote(url.rsplit("=", 1)[1]))
+            if len(stocks) < 20:
+                raise ValueError(f"only {len(stocks)} stocks")
+        except Exception as exc:
+            errors.append(f"{label}: {str(exc)[:120]}")
+            continue
+        if i and i != _universe["i"]:
+            _universe["retry"] = time.time() + 1800
+        _universe["i"] = i
+        return stocks, label
+    raise RuntimeError(" | ".join(errors))
+
+
+def fetch_fno():
+    return parse_stocks(json.loads(F.get(FNO_URL)), "SECURITIES IN F&O")
 
 
 def fetch_deals():
@@ -160,10 +204,10 @@ def poll_forever():
             if now - last_warm > 600:
                 F.warm_up_nse()
                 last_warm = now
-            stocks = fetch_fno()
+            stocks, universe = fetch_stocks()
             stamp = int(now)
             with LOCK:
-                STATE["stocks"] = stocks
+                STATE["stocks"], STATE["universe"] = stocks, universe
                 for s, v in stocks.items():
                     trail = STATE["trail"].setdefault(s, [])
                     if v["ltp"] is not None and (not trail or trail[-1][1] != v["ltp"]):
@@ -171,11 +215,11 @@ def poll_forever():
                         del trail[:-TRAIL_POINTS]
                 STATE["updated"] = stamp
                 STATE["error"] = None
-            report(f"NSE F&O prices ({len(stocks)} stocks)", None)
+            report(f"NSE prices: {universe} ({len(stocks)})", None)
         except Exception as exc:
             with LOCK:
                 STATE["error"] = str(exc)[:200]
-            report("NSE F&O prices", STATE["error"])
+            report("NSE prices", STATE["error"])
             last_warm = 0  # re-warm cookies on the next round
         if now - last_deals > 120:
             try:
@@ -222,19 +266,20 @@ def refresh_intraday():
             STATE["intraday"][sym] = {"at": time.time(), "series": series}
 
 
-def snapshot():
+def snapshot(trail=TRAIL_POINTS):
     with LOCK:
         stocks = []
         for s, v in STATE["stocks"].items():
             row = dict(v)
-            row["trail"] = [p[1] for p in STATE["trail"].get(s, [])]
+            row["trail"] = [p[1] for p in STATE["trail"].get(s, [])][-trail:]
             intr = STATE["intraday"].get(s)
             if intr and intr["series"]:
                 row["intraday"] = intr["series"]
             stocks.append(row)
         return {"updated": STATE["updated"], "market_open": market_open(), "error": STATE["error"],
                 "stocks": stocks, "deals": STATE["deals"], "deals_updated": STATE["deals_updated"],
-                "deals_error": STATE["deals_error"], "deals_date": STATE["deals_date"], "totals": STATE["totals"]}
+                "deals_error": STATE["deals_error"], "deals_date": STATE["deals_date"], "totals": STATE["totals"],
+                "universe": STATE["universe"]}
 
 
 # ---------- local web server ----------
@@ -316,7 +361,7 @@ def publish_forever():
             ready = STATE["rounds"] > 0
         if not ready:
             continue
-        snap = snapshot()
+        snap = snapshot(SNAP_TRAIL)
         sig = json.dumps([snap["deals"], snap["totals"], snap["error"], snap["deals_error"],
                           [(x["sym"], x["ltp"]) for x in snap["stocks"]]])
         due = PUBLISH_EVERY if market_open() else PUBLISH_IDLE
@@ -336,7 +381,14 @@ def publish_forever():
 
 def check():
     F.warm_up_nse()
-    for label, fn in (("F&O prices", fetch_fno), ("Block/bulk deals", lambda: fetch_deals()[0]),
+    for label, url in UNIVERSES:
+        try:
+            got = parse_stocks(json.loads(F.get(url)), urllib.parse.unquote(url.rsplit("=", 1)[1]))
+            ex = next(iter(got.values()), "-")
+            print(f"{label} via {url.split('/api/')[1][:40]}: OK, {len(got)} stocks. Example: {ex}")
+        except Exception as exc:
+            print(f"{label} via {url.split('/api/')[1][:40]}: FAILED ({str(exc)[:150]})")
+    for label, fn in (("Block/bulk deals", lambda: fetch_deals()[0]),
                       ("FII/DII totals", lambda: [fetch_totals()])):
         try:
             data = fn()

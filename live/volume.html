@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>High-volume movers · live</title>
+  <link rel="stylesheet" href="flow.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="glass topbar">
+    <div class="title">
+      <h1>High-volume movers</h1>
+      <div class="status" aria-live="polite"><span class="pulse" id="pulse" aria-hidden="true"></span><span id="status">Connecting…</span></div>
+    </div>
+    <div class="totals" id="totals" aria-label="Market summary"></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="How many stocks on each side">
+        <button type="button" data-n="15">Top 15</button>
+        <button type="button" data-n="30" class="on">Top 30</button>
+        <button type="button" data-n="60">Top 60</button>
+      </div>
+      <a class="nav" href="./">Institution flows</a>
+      <a class="nav" href="prices.html">Price board</a>
+      <label class="theme"><input type="checkbox" id="light"> Light</label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="glass flow-card" aria-labelledby="h-vol">
+      <div class="flow-head">
+        <h2 id="h-vol">Where the most money is trading, and which way the price is going</h2>
+        <div class="legend">
+          <span><i class="tri buy"></i>Price up on heavy trading: buying pressure</span>
+          <span><i class="tri sell"></i>Price down on heavy trading: selling pressure</span>
+          <span class="muted">Box height = ₹ traded today.</span>
+        </div>
+      </div>
+      <div class="vstack" id="stack"></div>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+
+    <aside class="glass detail" id="detail" aria-live="polite"></aside>
+  </main>
+
+  <footer>
+    Prices and traded value from NSE. Every trade has a buyer and a seller, so "buying" and "selling pressure" here mean
+    the price moved up or down while a lot of money changed hands; they do not say who traded.
+    Stocks where FIIs or DIIs made block or bulk deals today are marked. Not investment advice.
+  </footer>
+
+  <div id="tip" role="tooltip" hidden></div>
+  <script src="source.js"></script>
+  <script src="volume.js"></script>
+</body>
+</html>

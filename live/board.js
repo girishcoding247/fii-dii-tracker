@@ -4,7 +4,8 @@
   const NS = "http://www.w3.org/2000/svg";
   const POLL_MS = 10000;
   const $ = (id) => document.getElementById(id);
-  const state = { data: null, updated: null, sort: "pct", tiles: new Map(), lastLtp: new Map() };
+  const state = { data: null, updated: null, sort: "pct", tiles: new Map(), lastLtp: new Map(), all: { up: false, down: false } };
+  const LIMIT = 150; // tiles per zone before "Show all" (the full NSE list is ~2,000 stocks)
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- format ----------
@@ -141,8 +142,15 @@
       for (const s of list) { const t = tileFor(s); fillTile(t, s, maxValue); frag.appendChild(t); }
       container.replaceChildren(frag);
     };
-    place(up, $("up"));
-    place(down, $("down"));
+    const cut = (list, zone) => {
+      const btn = document.querySelector(`.more[data-zone="${zone}"]`);
+      btn.hidden = list.length <= LIMIT;
+      btn.textContent = state.all[zone] ? `Show top ${LIMIT}` : `Show all ${list.length}`;
+      return state.all[zone] ? list : list.slice(0, LIMIT);
+    };
+    place(cut(up, "up"), $("up"));
+    place(cut(down, "down"), $("down"));
+    for (const [k, t] of state.tiles) if (!t.isConnected) state.tiles.delete(k);
     if (!reduceMotion) {
       state.tiles.forEach((t, k) => {
         const a = first.get(k);
@@ -265,7 +273,8 @@
     else if (!d.updated) text = "Loading first prices…";
     else {
       const at = new Date(d.updated * 1000).toLocaleTimeString("en-IN");
-      text = d.market_open ? `Live · NSE prices at ${at} · every 30 s` : `Market closed · last prices at ${at}`;
+      const u = d.universe ? `${d.universe} (${(d.stocks || []).length})` : "NSE prices";
+      text = d.market_open ? `Live · ${u} at ${at} · every 30 s` : `Market closed · ${u} at ${at}`;
       if (!d.market_open) p.classList.add("closed");
       if (d.error) { text += " · last refresh failed, retrying"; p.classList.add("err"); }
     }
@@ -290,6 +299,7 @@
       if (changed) { state.updated = data.updated; renderAll(); }
       renderStatus(true);
     } catch (e) {
+      console.error(e);
       renderStatus(false);
     }
   }
@@ -300,6 +310,10 @@
     renderTiles((state.data && state.data.stocks) || []);
   }));
   $("instOnly").addEventListener("change", renderDeals);
+  document.querySelectorAll(".more").forEach((b) => b.addEventListener("click", () => {
+    state.all[b.dataset.zone] = !state.all[b.dataset.zone];
+    renderTiles((state.data && state.data.stocks) || []);
+  }));
   $("light").addEventListener("change", (e) => { document.documentElement.dataset.theme = e.target.checked ? "light" : "dark"; renderAll(); });
   let rt;
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => renderCards((state.data && state.data.stocks) || []), 150); });
