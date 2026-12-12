@@ -56,7 +56,7 @@ FOREIGN = re.compile(
     r"JPMORGAN|J\.P\. MORGAN|UBS|BARCLAYS|HSBC GLOBAL|ISHARES|GOVERNMENT OF", re.I)
 
 STATE = {"stocks": {}, "trail": {}, "deals": [], "intraday": {}, "updated": None, "deals_updated": None,
-         "error": None, "deals_error": None, "deals_date": None, "totals": None}
+         "error": None, "deals_error": None, "deals_date": None, "totals": None, "rounds": 0}
 LOCK = threading.Lock()
 
 
@@ -141,6 +141,17 @@ def fetch_intraday(sym):
 
 
 # ---------- polling loop ----------
+def say(msg):
+    print(f"{dt.datetime.now(IST):%H:%M:%S} {msg}", flush=True)
+
+
+def report(label, err, seen={}):
+    """Print a source's status when it changes, so problems show in this window."""
+    if seen.get(label, "unset") != err:
+        say(f"{label}: {'OK' if err is None else 'FAILED - ' + err}")
+        seen[label] = err
+
+
 def poll_forever():
     last_deals = last_warm = last_totals = 0
     while True:
@@ -160,9 +171,11 @@ def poll_forever():
                         del trail[:-TRAIL_POINTS]
                 STATE["updated"] = stamp
                 STATE["error"] = None
+            report(f"NSE F&O prices ({len(stocks)} stocks)", None)
         except Exception as exc:
             with LOCK:
                 STATE["error"] = str(exc)[:200]
+            report("NSE F&O prices", STATE["error"])
             last_warm = 0  # re-warm cookies on the next round
         if now - last_deals > 120:
             try:
@@ -170,19 +183,24 @@ def poll_forever():
                 with LOCK:
                     STATE["deals"], STATE["deals_date"] = deals, date
                     STATE["deals_updated"], STATE["deals_error"] = int(now), None
+                report(f"NSE block/bulk deals ({len(deals)} today)", None)
             except Exception as exc:
                 with LOCK:
                     STATE["deals_error"] = str(exc)[:200]
+                report("NSE block/bulk deals", STATE["deals_error"])
             last_deals = now
         if now - last_totals > 600:
             try:
                 totals = fetch_totals()
                 with LOCK:
                     STATE["totals"] = totals
-            except Exception:
-                pass
+                report("NSE FII/DII totals", None)
+            except Exception as exc:
+                report("NSE FII/DII totals", str(exc)[:200])
             last_totals = now
         refresh_intraday()
+        with LOCK:
+            STATE["rounds"] += 1
         time.sleep(30 if market_open() else 300)
 
 
@@ -295,11 +313,12 @@ def publish_forever():
     while True:
         time.sleep(10)
         with LOCK:
-            ready = STATE["updated"] or STATE["deals_updated"]
+            ready = STATE["rounds"] > 0
         if not ready:
             continue
         snap = snapshot()
-        sig = json.dumps([snap["deals"], snap["totals"], [(x["sym"], x["ltp"]) for x in snap["stocks"]]])
+        sig = json.dumps([snap["deals"], snap["totals"], snap["error"], snap["deals_error"],
+                          [(x["sym"], x["ltp"]) for x in snap["stocks"]]])
         due = PUBLISH_EVERY if market_open() else PUBLISH_IDLE
         if time.time() - last_at < due or (sig == last_sig and not market_open() and last_at):
             continue
@@ -307,11 +326,12 @@ def publish_forever():
         try:
             size = push_snapshot(snap, identity)
             last_at, last_sig = time.time(), sig
-            print(f"{dt.datetime.now(IST):%H:%M:%S} published snapshot ({size // 1024} KB, "
-                  f"{len(snap['deals'])} deals, {len(snap['stocks'])} stocks)")
+            say(f"Published to GitHub ({size // 1024} KB, {len(snap['deals'])} deals, {len(snap['stocks'])} stocks). "
+                f"Next in {due // 60} min.")
         except Exception as exc:
             last_at = time.time() - due + 60   # retry in a minute
-            print(f"{dt.datetime.now(IST):%H:%M:%S} publish failed: {exc}")
+            say(f"Publish to GitHub FAILED - {exc}")
+            say("  Check that  git push  works in this folder (it may ask you to sign in to GitHub once).")
 
 
 def check():

@@ -50,6 +50,7 @@
       const age = Date.now() / 1000 - (d.published || 0);
       if (!d.published) return { text: "Published snapshot", cls: "closed" };
       if (age > 20 * 60) return { text: `Last update ${t(d.published)} on ${new Date(d.published * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · publisher offline`, cls: "closed" };
+      if (d.error && d.deals_error) return { text: `Updated ${t(d.published)} · NSE is not answering the publishing computer: ${d.error}`, cls: "err" };
       return { text: `Updated ${t(d.published)} · refreshes every few minutes`, cls: d.market_open ? "" : "closed" };
     },
   };
