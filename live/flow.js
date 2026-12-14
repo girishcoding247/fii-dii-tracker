@@ -443,6 +443,15 @@
     }
   }
 
+  // NSE posts each day's bulk / block deals after the close, so during the day the list is the last session's.
+  function dealsNote(d) {
+    if (!d || !d.deals_date) return "";
+    const norm = (s) => s.toLowerCase().split(/[- ]/).map((x, i) => i === 1 ? x.slice(0, 3) : x).join("-");
+    const today = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
+    const old = norm(d.deals_date) !== norm(today);
+    return ` · NSE deals as of ${d.deals_date}` + (old ? " (NSE posts today's deals after market close, around 5–7 pm)" : "");
+  }
+
   function setStatus(d, err) {
     const pulse = $("pulse"), st = $("status");
     pulse.className = "pulse";
@@ -450,14 +459,14 @@
     if (pub) {
       if (pub.cls) pulse.classList.add(pub.cls);
       else { void pulse.offsetWidth; pulse.classList.add("beat"); }
-      st.textContent = pub.text + (d && d.deals_date ? ` · NSE deals as of ${d.deals_date}` : "");
+      st.textContent = pub.text + dealsNote(d);
       return;
     }
     const t = (s) => s ? new Date(s * 1000).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "–";
     if (!d.market_open) pulse.classList.add("closed");
     else { void pulse.offsetWidth; pulse.classList.add("beat"); }
     const deals = d.deals_updated ? `deals checked ${t(d.deals_updated)}` : "deals loading";
-    st.textContent = `${d.market_open ? "Live" : "Market closed"} · ${deals}${d.deals_date ? ` · NSE as of ${d.deals_date}` : ""}`;
+    st.textContent = `${d.market_open ? "Live" : "Market closed"} · ${deals}${dealsNote(d)}`;
   }
 
   // ---------- data ----------
