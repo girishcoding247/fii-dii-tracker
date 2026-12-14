@@ -125,7 +125,7 @@ Each row has:
 | total_shares, pct_of_total_shares | Company's total shares and the deal as % of them |
 | day_volume, pct_of_day_volume, delivery_pct | Shares traded that day, the deal's share of it, delivery % |
 | remarks | NSE remarks |
-| source | "NSE history" (official) or "NSE same-day list" (used when the history lags; re-checked daily) |
+| source | "NSE history" (official), "NSE same-day list" (used for the latest day; complete) or "NSE history (first 70 only)" (NSE cut the list short, so the day may be missing deals) |
 
 Fill it from your computer (NSE blocks cloud servers):
 
@@ -136,9 +136,14 @@ python scripts/deals_tracker.py                        # add the days missing si
 
 It commits and pushes the CSV so the website gets it (add `--no-push` to keep it local). While
 `live_board.py --publish` runs, it adds each trading day automatically after 6:30 pm IST, once NSE posts
-that day's price file. If NSE's history doesn't have the day yet, it is saved from NSE's same-day
-deals list, and on each later run (for up to 14 days) it is re-checked and replaced with the official history
-rows once NSE publishes them. Company share counts are cached in `data/shares_outstanding.json`.
+that day's price file, using NSE's same-day deals list, which is complete.
+
+For past days it asks NSE's history one day at a time. NSE's history list stops at 70 rows per request, so
+it first tries NSE's CSV download (what the "Download" button on NSE's website uses), which has no such
+limit; the log says whether that worked. A day that still hit the 70-row limit is marked "first 70 only".
+Days marked "same-day list" or "first 70 only" are re-checked on each run for 14 days, and a saved day is only
+replaced by a fuller or more official one, never by a shorter list. Running `--from` again over saved days
+re-fetches them the same way. Company share counts are cached in `data/shares_outstanding.json`.
 
 ## Known limits
 

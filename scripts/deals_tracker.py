@@ -44,6 +44,7 @@ COLUMNS = ["date", "deal_type", "symbol", "company", "investor", "investor_type"
            "close_price", "prev_close", "close_change_pct", "total_shares", "pct_of_total_shares",
            "day_volume", "pct_of_day_volume", "delivery_pct", "remarks", "source"]
 HISTORY_SRC, SAME_DAY_SRC = "NSE history", "NSE same-day list"
+CAPPED_SRC = "NSE history (first 70 only)"   # NSE cut the list short; re-checked later
 RECHECK_DAYS = 14   # days saved from the same-day list are re-checked against NSE history for this long
 TODAY_URL = "https://www.nseindia.com/api/snapshot-capital-market-largedeal"
 DEALS_URL = "https://www.nseindia.com/api/historicalOR/bulk-block-short-deals?optionType={}&from={}&to={}"
@@ -76,33 +77,72 @@ def is_404(exc):
 
 
 # ---------- sources ----------
-def fetch_deals(start, end):
-    """Bulk and block deals between two dates (inclusive), grouped by date."""
+CAP = 70            # NSE's history list returns at most this many rows per request
+_csv_ok = None      # does NSE's CSV download (no row limit, we hope) work from this connection?
+
+
+def deal(kind, sym, company, investor, side, qty, price, remarks, source):
+    return {
+        "deal_type": kind, "symbol": (sym or "").strip(), "company": (company or "").strip(),
+        "investor": " ".join(str(investor or "").split()),
+        "action": "BUY" if str(side or "").strip().upper().startswith("B") else "SELL",
+        "shares": num(qty), "deal_price": num(price),
+        "remarks": "" if str(remarks or "").strip() in ("", "-") else str(remarks).strip(), "source": source,
+    }
+
+
+def history_csv(option, kind, d):
+    """The same report as NSE's website "Download (.csv)" button. None if that doesn't work here."""
+    global _csv_ok
+    if _csv_ok is False:
+        return None
+    try:
+        text = F.get(DEALS_URL.format(option, ddmmyyyy(d), ddmmyyyy(d)) + "&csv=true").lstrip("\ufeff")
+        table = list(csv.reader(io.StringIO(text)))
+        head = [h.strip().lower() for h in table[0]] if table else []
+        col = lambda *words: next(i for i, h in enumerate(head) if all(w in h for w in words))
+        idx = {"sym": col("symbol"), "name": col("security"), "client": col("client"), "side": col("buy"),
+               "qty": col("quantity"), "price": col("price"), "remarks": col("remark")}
+    except Exception:
+        if _csv_ok is None:
+            _csv_ok = False
+        return None
+    _csv_ok = True
+    rows = [r for r in table[1:] if len(r) > max(idx.values()) and r[idx["sym"]].strip()]
+    return [deal(kind, r[idx["sym"]], r[idx["name"]], r[idx["client"]], r[idx["side"]], r[idx["qty"]],
+                 r[idx["price"]], r[idx["remarks"]], HISTORY_SRC) for r in rows]
+
+
+def history_json(option, kind, d):
+    try:
+        raw = json.loads(F.get(DEALS_URL.format(option, ddmmyyyy(d), ddmmyyyy(d))))
+    except Exception as exc:
+        if is_404(exc):
+            return []
+        raise
+    rows = raw.get("data", []) if isinstance(raw, dict) else raw
+    src = CAPPED_SRC if len(rows) >= CAP else HISTORY_SRC
+    return [deal(kind, r.get("BD_SYMBOL"), r.get("BD_SCRIP_NAME"), r.get("BD_CLIENT_NAME"), r.get("BD_BUY_SELL"),
+                 r.get("BD_QTY_TRD"), r.get("BD_TP_WATP"), r.get("BD_REMARKS"), src) for r in rows]
+
+
+def fetch_deals(start, end, log=print):
+    """Bulk and block deals for each weekday in [start, end], grouped by date. One day per request,
+    because NSE's history list stops at 70 rows per request."""
     out = {}
-    s = start
-    while s <= end:                                   # NSE allows at most a year per request
-        e = min(end, s + dt.timedelta(days=364))
+    days = [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
+    days = [d for d in days if d.weekday() < 5]
+    for n, d in enumerate(days, 1):
         for option, kind in (("bulk_deals", "Bulk"), ("block_deals", "Block")):
-            try:
-                raw = json.loads(F.get(DEALS_URL.format(option, ddmmyyyy(s), ddmmyyyy(e))))
-            except Exception as exc:
-                if is_404(exc):
-                    continue
-                raise
-            for r in raw.get("data", []) if isinstance(raw, dict) else raw:
-                d = dt.datetime.strptime(str(r.get("BD_DT_DATE")).title(), "%d-%b-%Y").date()
-                out.setdefault(d, []).append({
-                    "deal_type": kind, "symbol": (r.get("BD_SYMBOL") or "").strip(),
-                    "company": (r.get("BD_SCRIP_NAME") or "").strip(),
-                    "investor": " ".join(str(r.get("BD_CLIENT_NAME") or "").split()),
-                    "action": "BUY" if str(r.get("BD_BUY_SELL", "")).upper().startswith("B") else "SELL",
-                    "shares": num(r.get("BD_QTY_TRD")), "deal_price": num(r.get("BD_TP_WATP")),
-                    "remarks": "" if r.get("BD_REMARKS") in (None, "-") else str(r.get("BD_REMARKS")).strip(),
-                    "source": HISTORY_SRC,
-                })
-            time.sleep(1)
-        s = e + dt.timedelta(days=1)
-    try:                                              # NSE's history can lag a day behind
+            rows = history_csv(option, kind, d)
+            if rows is None:
+                rows = history_json(option, kind, d)
+            if rows:
+                out.setdefault(d, []).extend(rows)
+            time.sleep(0.7)
+        if len(days) > 15 and n % 20 == 0:
+            log(f"  …fetched deals for {n} of {len(days)} weekdays")
+    try:                                              # the same-day list is complete for the latest day
         add_latest_day(out, start, end)
     except Exception:
         pass
@@ -113,19 +153,14 @@ def add_latest_day(out, start, end):
     """Fill the latest trading day from NSE's same-day deals list when the history doesn't have it yet."""
     raw = json.loads(F.get(TODAY_URL))
     d = dt.datetime.strptime(str(raw.get("as_on_date")).title(), "%d-%b-%Y").date()
-    if not (start <= d <= end) or d in out:
+    if not (start <= d <= end):
         return
-    for field, kind in (("BULK_DEALS_DATA", "Bulk"), ("BLOCK_DEALS_DATA", "Block")):
-        for r in raw.get(field) or []:
-            out.setdefault(d, []).append({
-                "deal_type": kind, "symbol": (r.get("symbol") or "").strip(),
-                "company": (r.get("name") or "").strip(),
-                "investor": " ".join(str(r.get("clientName") or "").split()),
-                "action": "BUY" if str(r.get("buySell", "")).upper().startswith("B") else "SELL",
-                "shares": num(r.get("qty")), "deal_price": num(r.get("watp")),
-                "remarks": "" if r.get("remarks") in (None, "-", "") else str(r.get("remarks")).strip(),
-                "source": SAME_DAY_SRC,
-            })
+    rows = [deal(kind, r.get("symbol"), r.get("name"), r.get("clientName"), r.get("buySell"), r.get("qty"),
+                 r.get("watp"), r.get("remarks"), SAME_DAY_SRC)
+            for field, kind in (("BULK_DEALS_DATA", "Bulk"), ("BLOCK_DEALS_DATA", "Block")) for r in raw.get(field) or []]
+    have = out.get(d, [])
+    if len(rows) > len(have) or any(x["source"] == CAPPED_SRC for x in have) and len(rows) >= len(have):
+        out[d] = rows
 
 
 _bhav = {}
@@ -260,10 +295,20 @@ def save_history(rows):
     os.replace(tmp, HISTORY)
 
 
+def better(new, old):
+    """Should freshly fetched rows for a day replace the saved ones?"""
+    if not old:
+        return True
+    if len(new) != len(old):
+        return len(new) > len(old)                   # more rows = fewer missed deals
+    rank = {CAPPED_SRC: 0, SAME_DAY_SRC: 1, HISTORY_SRC: 2}
+    return rank.get(new[0]["source"], 2) > min(rank.get(r.get("source") or HISTORY_SRC, 2) for r in old)
+
+
 def update(start=None, end=None, push=True, log=print):
-    """Add every trading day in [start, end] (default: from the day after the last saved day to today).
-    Days saved earlier from NSE's same-day list are re-checked, and replaced once NSE's history has them.
-    Returns the list of dates added or replaced."""
+    """Fetch every trading day in [start, end] (default: from the day after the last saved day to today) and
+    save it, replacing a saved day only when the new fetch is fuller or more official. Days saved from NSE's
+    same-day list, or cut short by NSE, are re-checked for RECHECK_DAYS. Returns the dates added or changed."""
     history = load_history()
     done_days = {r["date"] for r in history}
     today = dt.datetime.now(IST).date()
@@ -272,51 +317,54 @@ def update(start=None, end=None, push=True, log=print):
         last = max(done_days) if done_days else None
         start = dt.date.fromisoformat(last) + dt.timedelta(days=1) if last else end - dt.timedelta(days=6)
     recheck = sorted({dt.date.fromisoformat(r["date"]) for r in history
-                      if r.get("source") == SAME_DAY_SRC
-                      and dt.date.fromisoformat(r["date"]) >= today - dt.timedelta(days=RECHECK_DAYS)})
+                      if r.get("source") in (SAME_DAY_SRC, CAPPED_SRC)
+                      and dt.date.fromisoformat(r["date"]) >= today - dt.timedelta(days=RECHECK_DAYS)
+                      and not start <= dt.date.fromisoformat(r["date"]) <= end})
     if start > end and not recheck:
         log("Deals tracker: already up to date.")
         return []
-    fetch_from = min([start] + recheck)
     F.warm_up_nse()
-    log(f"Deals tracker: fetching deals {ddmmyyyy(fetch_from)} to {ddmmyyyy(max(end, fetch_from))}"
-        + (f" (re-checking {', '.join(d.isoformat() for d in recheck)})" if recheck else "") + "…")
-    by_day = fetch_deals(fetch_from, max(end, fetch_from))
+    by_day = {}
+    if start <= end:
+        log(f"Deals tracker: fetching deals {ddmmyyyy(start)} to {ddmmyyyy(end)}…")
+        by_day.update(fetch_deals(start, end, log))
+    if recheck:
+        log(f"Deals tracker: re-checking {', '.join(d.isoformat() for d in recheck)}…")
+        for d in recheck:
+            by_day.update(fetch_deals(d, d, log))
+    if _csv_ok is not None:
+        log("  NSE's CSV download " + ("worked (complete lists)." if _csv_ok else
+                                       "didn't work here; using NSE's list, which stops at 70 rows a day."))
     cache = load_shares_cache()
     changed_days, added, replaced = [], 0, 0
     for d in sorted(by_day):
-        if d in recheck:
-            if by_day[d][0].get("source") != HISTORY_SRC:
-                continue                     # NSE history still doesn't have it; keep what we have
-            rows = rows_for_day(d, by_day[d], cache)
-            if rows is None:
-                continue
-            old = sum(r["date"] == d.isoformat() for r in history)
-            history = [r for r in history if r["date"] != d.isoformat()]
-            history.extend({k: str(v) for k, v in r.items()} for r in rows)
-            replaced += 1
-            changed_days.append(d)
-            log(f"  {d}: re-checked against NSE history: {len(rows)} deals (was {old})")
-            continue
-        if d < start:
-            continue
+        iso = d.isoformat()
+        old = [r for r in history if r["date"] == iso]
         rows = rows_for_day(d, by_day[d], cache)
         if rows is None:
             log(f"  {d}: deals found but NSE's price file isn't out yet; will retry later")
             continue
-        seen = {key(r) for r in history}
-        new = [r for r in rows if key({k: str(v) for k, v in r.items()}) not in seen]
-        history.extend({k: str(v) for k, v in r.items()} for r in new)
-        added += len(new)
+        if not rows or not better(rows, old):
+            if old and start <= d <= end:
+                log(f"  {d}: {len(rows)} deals; kept the {len(old)} already saved")
+            continue
+        history = [r for r in history if r["date"] != iso] + [{k: str(v) for k, v in r.items()} for r in rows]
         changed_days.append(d)
-        log(f"  {d}: {len(rows)} deals ({len(new)} new)" + ("  [same-day list; re-checked later]"
-                                                          if rows and rows[0]["source"] == SAME_DAY_SRC else ""))
+        if old:
+            replaced += 1
+        else:
+            added += len(rows)
+        src = rows[0]["source"]
+        note = ("  [NSE's same-day list; re-checked later]" if src == SAME_DAY_SRC else
+                "  [NSE stopped at 70; this day may be incomplete, re-checked later]" if any(
+                    r["source"] == CAPPED_SRC for r in rows) else "")
+        log(f"  {d}: {len(rows)} deals" + (f" (was {len(old)})" if old else "") + note)
     os.makedirs(DATA, exist_ok=True)
     with open(SHARES_CACHE, "w") as fh:
         json.dump(cache, fh, indent=0, sort_keys=True)
     if added or replaced:
         save_history(history)
-        log(f"Deals tracker: saved {added} new rows" + (f", re-checked {replaced} day(s)" if replaced else "")
+        log(f"Deals tracker: saved {added} new rows" + (f", updated {replaced} saved day(s)" if replaced else "")
             + f" in data/deals_history.csv ({len(history)} in total).")
     else:
         log("Deals tracker: nothing new.")
