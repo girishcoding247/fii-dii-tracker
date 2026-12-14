@@ -125,6 +125,7 @@ Each row has:
 | total_shares, pct_of_total_shares | Company's total shares and the deal as % of them |
 | day_volume, pct_of_day_volume, delivery_pct | Shares traded that day, the deal's share of it, delivery % |
 | remarks | NSE remarks |
+| source | "NSE history" (official) or "NSE same-day list" (used when the history lags; re-checked daily) |
 
 Fill it from your computer (NSE blocks cloud servers):
 
@@ -135,7 +136,9 @@ python scripts/deals_tracker.py                        # add the days missing si
 
 It commits and pushes the CSV so the website gets it (add `--no-push` to keep it local). While
 `live_board.py --publish` runs, it adds each trading day automatically after 6:30 pm IST, once NSE posts
-that day's price file. Company share counts are cached in `data/shares_outstanding.json`.
+that day's price file. If NSE's history doesn't have the day yet, it is saved from NSE's same-day
+deals list, and on each later run (for up to 14 days) it is re-checked and replaced with the official history
+rows once NSE publishes them. Company share counts are cached in `data/shares_outstanding.json`.
 
 ## Known limits
 

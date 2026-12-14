@@ -42,7 +42,9 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 COLUMNS = ["date", "deal_type", "symbol", "company", "investor", "investor_type", "action", "shares",
            "deal_price", "amount_rs", "amount_cr", "last_price", "prev_day_last_price", "last_price_change_pct",
            "close_price", "prev_close", "close_change_pct", "total_shares", "pct_of_total_shares",
-           "day_volume", "pct_of_day_volume", "delivery_pct", "remarks"]
+           "day_volume", "pct_of_day_volume", "delivery_pct", "remarks", "source"]
+HISTORY_SRC, SAME_DAY_SRC = "NSE history", "NSE same-day list"
+RECHECK_DAYS = 14   # days saved from the same-day list are re-checked against NSE history for this long
 TODAY_URL = "https://www.nseindia.com/api/snapshot-capital-market-largedeal"
 DEALS_URL = "https://www.nseindia.com/api/historicalOR/bulk-block-short-deals?optionType={}&from={}&to={}"
 BHAV_URLS = ["https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{}.csv",
@@ -96,6 +98,7 @@ def fetch_deals(start, end):
                     "action": "BUY" if str(r.get("BD_BUY_SELL", "")).upper().startswith("B") else "SELL",
                     "shares": num(r.get("BD_QTY_TRD")), "deal_price": num(r.get("BD_TP_WATP")),
                     "remarks": "" if r.get("BD_REMARKS") in (None, "-") else str(r.get("BD_REMARKS")).strip(),
+                    "source": HISTORY_SRC,
                 })
             time.sleep(1)
         s = e + dt.timedelta(days=1)
@@ -121,6 +124,7 @@ def add_latest_day(out, start, end):
                 "action": "BUY" if str(r.get("buySell", "")).upper().startswith("B") else "SELL",
                 "shares": num(r.get("qty")), "deal_price": num(r.get("watp")),
                 "remarks": "" if r.get("remarks") in (None, "-", "") else str(r.get("remarks")).strip(),
+                "source": SAME_DAY_SRC,
             })
 
 
@@ -228,6 +232,7 @@ def rows_for_day(d, deals, cache):
             "day_volume": int(vol) if vol else "",
             "pct_of_day_volume": r2(shares / vol * 100 if shares and vol else None, 3),
             "delivery_pct": r2(num(p.get("DELIV_PER"))), "remarks": x["remarks"],
+            "source": x.get("source", HISTORY_SRC),
         })
     out.sort(key=lambda r: -(r["amount_rs"] or 0))
     return out
@@ -257,46 +262,68 @@ def save_history(rows):
 
 def update(start=None, end=None, push=True, log=print):
     """Add every trading day in [start, end] (default: from the day after the last saved day to today).
-    Returns the list of dates added."""
+    Days saved earlier from NSE's same-day list are re-checked, and replaced once NSE's history has them.
+    Returns the list of dates added or replaced."""
     history = load_history()
-    seen = {key(r) for r in history}
     done_days = {r["date"] for r in history}
     today = dt.datetime.now(IST).date()
     end = end or today
     if start is None:
         last = max(done_days) if done_days else None
         start = dt.date.fromisoformat(last) + dt.timedelta(days=1) if last else end - dt.timedelta(days=6)
-    if start > end:
+    recheck = sorted({dt.date.fromisoformat(r["date"]) for r in history
+                      if r.get("source") == SAME_DAY_SRC
+                      and dt.date.fromisoformat(r["date"]) >= today - dt.timedelta(days=RECHECK_DAYS)})
+    if start > end and not recheck:
         log("Deals tracker: already up to date.")
         return []
+    fetch_from = min([start] + recheck)
     F.warm_up_nse()
-    log(f"Deals tracker: fetching deals {ddmmyyyy(start)} to {ddmmyyyy(end)}…")
-    by_day = fetch_deals(start, end)
+    log(f"Deals tracker: fetching deals {ddmmyyyy(fetch_from)} to {ddmmyyyy(max(end, fetch_from))}"
+        + (f" (re-checking {', '.join(d.isoformat() for d in recheck)})" if recheck else "") + "…")
+    by_day = fetch_deals(fetch_from, max(end, fetch_from))
     cache = load_shares_cache()
-    added_days, added = [], 0
+    changed_days, added, replaced = [], 0, 0
     for d in sorted(by_day):
+        if d in recheck:
+            if by_day[d][0].get("source") != HISTORY_SRC:
+                continue                     # NSE history still doesn't have it; keep what we have
+            rows = rows_for_day(d, by_day[d], cache)
+            if rows is None:
+                continue
+            old = sum(r["date"] == d.isoformat() for r in history)
+            history = [r for r in history if r["date"] != d.isoformat()]
+            history.extend({k: str(v) for k, v in r.items()} for r in rows)
+            replaced += 1
+            changed_days.append(d)
+            log(f"  {d}: re-checked against NSE history: {len(rows)} deals (was {old})")
+            continue
+        if d < start:
+            continue
         rows = rows_for_day(d, by_day[d], cache)
         if rows is None:
             log(f"  {d}: deals found but NSE's price file isn't out yet; will retry later")
             continue
+        seen = {key(r) for r in history}
         new = [r for r in rows if key({k: str(v) for k, v in r.items()}) not in seen]
         history.extend({k: str(v) for k, v in r.items()} for r in new)
-        seen.update(key({k: str(v) for k, v in r.items()}) for r in new)
         added += len(new)
-        added_days.append(d)
-        log(f"  {d}: {len(rows)} deals ({len(new)} new)")
+        changed_days.append(d)
+        log(f"  {d}: {len(rows)} deals ({len(new)} new)" + ("  [same-day list; re-checked later]"
+                                                          if rows and rows[0]["source"] == SAME_DAY_SRC else ""))
     os.makedirs(DATA, exist_ok=True)
     with open(SHARES_CACHE, "w") as fh:
         json.dump(cache, fh, indent=0, sort_keys=True)
-    if added:
+    if added or replaced:
         save_history(history)
-        log(f"Deals tracker: saved {added} new rows to data/deals_history.csv ({len(history)} in total).")
+        log(f"Deals tracker: saved {added} new rows" + (f", re-checked {replaced} day(s)" if replaced else "")
+            + f" in data/deals_history.csv ({len(history)} in total).")
     else:
         log("Deals tracker: nothing new.")
     if push and os.path.exists(HISTORY):              # also pushes rows saved by an earlier run that failed to push
-        days = ", ".join(d.isoformat() for d in added_days[-3:]) or "catch-up"
+        days = ", ".join(d.isoformat() for d in changed_days[-3:]) or "catch-up"
         commit_and_push(f"Deals tracker: {days}", log)
-    return added_days
+    return changed_days
 
 
 def git(*args):
