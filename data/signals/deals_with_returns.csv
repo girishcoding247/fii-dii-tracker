@@ -129,11 +129,11 @@ date,symbol,company,investor,investor_type,action,shares,amount_cr,reported_as,c
 2026-11-13,MEESHO,Meesho Limited,TEXAS MUNICIPAL RETIREMENT SYSTEM,Individual/HUF,BUY,329789,8.1375,Block,,,246.75,257.07,2026-11-16,259.0,-3.02,-0.15,-2.87,0.36,1.27,-0.91,1.49,1.83,-0.35,,,,yfinance
 2026-11-13,MEESHO,Meesho Limited,FIDELITY SELECT EMERGING MARKETS EQUITY INSTITUTIONAL TRUST,Other corporate,BUY,277500,6.8473,Block,,,246.75,257.07,2026-11-16,259.0,-3.02,-0.15,-2.87,0.36,1.27,-0.91,1.49,1.83,-0.35,,,,yfinance
 2026-11-13,MEESHO,Meesho Limited,FIDELITY INVESTMENT TR FIDELITY SAI SUSTAINABLE EMERGING MARKETS EQUITY FD,Other corporate,BUY,137000,3.3805,Block,,,246.75,257.07,2026-11-16,259.0,-3.02,-0.15,-2.87,0.36,1.27,-0.91,1.49,1.83,-0.35,,,,yfinance
-2026-11-13,BCSSL,Bombay Coated N Specl S L,PINKAL SHAILESHKUMAR JOGANI,Individual/HUF,BUY,325000,2.6406,Bulk,,,81.25,81.08,2026-11-16,80.99,-1.1,-0.15,-0.95,3.53,1.27,2.26,,,,,,,yfinance
+2026-11-13,BCSSL,Bombay Coated N Specl S L,PINKAL SHAILESHKUMAR JOGANI,Individual/HUF,BUY,325000,2.6406,Bulk,,,81.25,81.08,2026-11-16,80.99,-1.1,-0.15,-0.95,3.53,1.27,2.26,-1.14,1.83,-2.97,,,,yfinance
 2026-11-13,MEESHO,Meesho Limited,WILLIAM BLAIR EMERGING MARKETS EX CHINA GROWTH FUND,Other institution,BUY,61297,1.5125,Block,,,246.75,257.07,2026-11-16,259.0,-3.02,-0.15,-2.87,0.36,1.27,-0.91,1.49,1.83,-0.35,,,,yfinance
 2026-11-13,MEESHO,Meesho Limited,FIDELITY INVESTMENT TRUST FIDELITY SUSTAINABLE EMERGING MARKETS EQUITY FUND,Other institution,BUY,40000,0.987,Block,,,246.75,257.07,2026-11-16,259.0,-3.02,-0.15,-2.87,0.36,1.27,-0.91,1.49,1.83,-0.35,,,,yfinance
-2026-11-16,AAATECH,AAA Technologies Limited,INDRAPRASTHA AGENCIES PRIVATE LIMITED,Other corporate,BUY,435000,4.0107,Bulk,,,92.2,92.32,2026-11-17,91.9,-3.85,0.38,-4.23,1.0,0.07,0.94,,,,,,,yfinance
-2026-11-16,AAATECH,AAA Technologies Limited,NAUTILUS PRIVATE CAPITAL LTD,Other corporate,SELL,435000,4.0107,Bulk,,,92.2,92.32,2026-11-17,91.9,-3.85,0.38,-4.23,1.0,0.07,0.94,,,,,,,yfinance
+2026-11-16,AAATECH,AAA Technologies Limited,INDRAPRASTHA AGENCIES PRIVATE LIMITED,Other corporate,BUY,435000,4.0107,Bulk,,,92.2,92.32,2026-11-17,91.9,-3.85,0.38,-4.23,1.0,0.07,0.94,-6.02,1.97,-7.99,,,,yfinance
+2026-11-16,AAATECH,AAA Technologies Limited,NAUTILUS PRIVATE CAPITAL LTD,Other corporate,SELL,435000,4.0107,Bulk,,,92.2,92.32,2026-11-17,91.9,-3.85,0.38,-4.23,1.0,0.07,0.94,-6.02,1.97,-7.99,,,,yfinance
 2026-11-16,ENCOMPAS,Encompass Design India L,GENZ INVESTMENT ADVISORS PRIVATE LIMITED,Other institution,SELL,156000,3.6504,Bulk,,,234.0,235.0,2026-11-17,234.75,-5.18,0.38,-5.55,-3.51,0.07,-3.58,,,,,,,NSE (not adjusted)
 2026-11-16,ENCOMPAS,Encompass Design India L,MINERVA VENTURES FUND,Other institution,BUY,138000,3.2311,Bulk,,,234.14,235.0,2026-11-17,234.75,-5.18,0.38,-5.55,-3.51,0.07,-3.58,,,,,,,NSE (not adjusted)
 2026-11-16,HGSINDIALT,HGS (India) Limited,PARMI SHAH,Individual/HUF,BUY,98400,2.1929,Bulk,,,222.86,225.05,2026-11-17,218.0,2.29,0.38,1.92,-5.16,0.07,-5.23,-29.06,2.07,-31.13,,,,NSE (not adjusted)
@@ -141,7 +141,7 @@ date,symbol,company,investor,investor_type,action,shares,amount_cr,reported_as,c
 2026-11-16,HGSINDIALT,HGS (India) Limited,STATSOL RESEARCH LLP,Other corporate,SELL,63600,1.3674,Bulk,,,215.0,225.05,2026-11-17,218.0,2.29,0.38,1.92,-5.16,0.07,-5.23,-29.06,2.07,-31.13,,,,NSE (not adjusted)
 2026-11-16,KKJEWELS,Kabra Jewels Limited,SARTH AJITBHAI SANTOKI,Individual/HUF,BUY,54000,1.0098,Bulk,,,187.0,195.45,2026-11-17,198.0,3.08,0.38,2.7,4.95,0.07,4.88,58.03,2.07,55.96,,,,NSE (not adjusted)
 2026-11-16,IEML,Indian Emulsifiers Ltd,PRATYUSH MITTAL,Individual/HUF,BUY,152500,0.5763,Bulk,,,37.79,37.8,2026-11-17,39.65,-0.76,0.38,-1.13,-18.92,0.07,-18.98,,,,,,,yfinance
-2026-11-16,LANDSMILL,Landsmill Green Limited,INDRAPRASTHA AGENCIES PRIVATE LIMITED,Other corporate,BUY,7073937,0.4952,Bulk,,,0.7,0.69,2026-11-17,0.69,1.45,0.38,1.07,-1.45,0.07,-1.52,,,,,,,yfinance
+2026-11-16,LANDSMILL,Landsmill Green Limited,INDRAPRASTHA AGENCIES PRIVATE LIMITED,Other corporate,BUY,7073937,0.4952,Bulk,,,0.7,0.69,2026-11-17,0.69,1.45,0.38,1.07,-1.45,0.07,-1.52,-1.45,1.97,-3.42,,,,yfinance
 2026-11-16,IEML-RE1,Indian Emulsifiers Ltd,DASHRATH DHAKALU GOTARANE,Individual/HUF,BUY,248500,0.2236,Bulk,,,9.0,9.0,2026-11-17,12.4,-27.42,0.38,-27.8,-79.44,0.07,-79.5,,,,,,,NSE (not adjusted)
 2026-11-16,IEML-RE1,Indian Emulsifiers Ltd,LC VENTURE DEBT FUND,Other institution,SELL,200000,0.18,Bulk,,,9.0,9.0,2026-11-17,12.4,-27.42,0.38,-27.8,-79.44,0.07,-79.5,,,,,,,NSE (not adjusted)
 2026-11-17,GROWW,Billionbrains Garage Vn L,RIBBIT CAPITAL V L.P.,Promoter/PE-VC,SELL,48586888,1064.0528,Block+Bulk,,,219.0,227.53,2026-11-18,228.8,-2.31,-0.57,-1.74,-4.95,1.09,-6.04,,,,,,,yfinance
@@ -580,49 +580,49 @@ date,symbol,company,investor,investor_type,action,shares,amount_cr,reported_as,c
 2026-12-04,NARMADA,Narmada Agrobase Limited,HARSH ATULKUMAR SHAH,Individual/HUF,BUY,390000,0.5066,Bulk,,,12.99,12.97,2026-12-07,12.6,-4.13,0.6,-4.72,-18.02,0.56,-18.57,,,,,,,yfinance
 2026-12-04,VCL,Vaxtex Cotfab Limited,VIVEK KANDA,Individual/HUF,BUY,1150000,0.268,Bulk,,,2.33,2.31,2026-12-07,2.2,0.45,0.6,-0.14,20.45,0.56,19.9,,,,,,,yfinance
 2026-12-07,IVALUE,Ivalue Infosolutions Ltd,UNIFI BCAD FUND,Other institution,SELL,322000,8.2609,Bulk,,,256.55,257.91,2026-12-08,257.91,2.37,0.26,2.11,25.4,-0.01,25.41,,,,,,,yfinance
-2026-12-07,ENNATURE,Ennature Bio Pharma Ltd,ZAKI ABBAS NASSER,Individual/HUF,BUY,235000,4.9044,Bulk,,,208.7,204.51,2026-12-08,214.95,14.17,0.26,13.92,,,,,,,,,,yfinance
-2026-12-07,GLOBAL,Global Education Limited,PANKAJ PRASOON AND (HUF),Individual/HUF,BUY,270000,3.7435,Bulk,,,138.65,146.56,2026-12-08,150.0,2.59,0.26,2.33,,,,,,,,,,yfinance
-2026-12-07,ENNATURE,Ennature Bio Pharma Ltd,360 ONE SPECIAL OPPORTUNITIES FUND - SERIES 12,Other institution,SELL,160290,3.3352,Bulk,,,208.07,204.51,2026-12-08,214.95,14.17,0.26,13.92,,,,,,,,,,yfinance
+2026-12-07,ENNATURE,Ennature Bio Pharma Ltd,ZAKI ABBAS NASSER,Individual/HUF,BUY,235000,4.9044,Bulk,,,208.7,204.51,2026-12-08,214.95,14.17,0.26,13.92,24.14,-0.01,24.15,,,,,,,yfinance
+2026-12-07,GLOBAL,Global Education Limited,PANKAJ PRASOON AND (HUF),Individual/HUF,BUY,270000,3.7435,Bulk,,,138.65,146.56,2026-12-08,150.0,2.59,0.26,2.33,10.87,-0.01,10.88,,,,,,,yfinance
+2026-12-07,ENNATURE,Ennature Bio Pharma Ltd,360 ONE SPECIAL OPPORTUNITIES FUND - SERIES 12,Other institution,SELL,160290,3.3352,Bulk,,,208.07,204.51,2026-12-08,214.95,14.17,0.26,13.92,24.14,-0.01,24.15,,,,,,,yfinance
 2026-12-07,INVICTA,Invicta Diagnostic Ltd,KHUSHBOO NAHAR,Individual/HUF,SELL,99200,0.6663,Bulk,,,67.17,66.1,2026-12-08,67.0,0.0,0.26,-0.26,12.46,-0.01,12.47,,,,,,,NSE (not adjusted)
 2026-12-07,RKFAL,R K Fashion Accessories L,ACQUARIO WEALTH ADVISORS LLP,Other corporate,BUY,99200,0.5461,Bulk,,,55.05,55.05,2026-12-08,52.3,0.0,0.26,-0.26,-7.27,-0.01,-7.26,,,,,,,NSE (not adjusted)
 2026-12-07,RKFAL,R K Fashion Accessories L,ANUJ AGARWAL,Individual/HUF,SELL,99200,0.5461,Bulk,,,55.05,55.05,2026-12-08,52.3,0.0,0.26,-0.26,-7.27,-0.01,-7.26,,,,,,,NSE (not adjusted)
-2026-12-07,ITALIANE,Italian Edibles Limited,HARSHA RAJESH JHAVERI,Individual/HUF,SELL,286000,0.4433,Bulk,,,15.5,15.5,2026-12-08,14.75,0.0,0.26,-0.26,,,,,,,,,,yfinance
+2026-12-07,ITALIANE,Italian Edibles Limited,HARSHA RAJESH JHAVERI,Individual/HUF,SELL,286000,0.4433,Bulk,,,15.5,15.5,2026-12-08,14.75,0.0,0.26,-0.26,4.75,-0.01,4.76,,,,,,,yfinance
 2026-12-07,DHARAN,DHARAN INFRA-EPC LIMITED,TARA CAPITAL PARTNERS INDIA PRIVATE LIMITED,Other corporate,BUY,32000000,0.352,Bulk,,,0.11,0.11,2026-12-08,0.11,0.0,0.26,-0.26,-36.36,-0.01,-36.35,,,,,,,yfinance
-2026-12-07,ITALIANE,Italian Edibles Limited,SAGAR KANTILAL JAIN,Individual/HUF,BUY,204000,0.3162,Bulk,,,15.5,15.5,2026-12-08,14.75,0.0,0.26,-0.26,,,,,,,,,,yfinance
-2026-12-08,ADANIPOWER,Adani Power Limited,GOLDMAN SACHS TRUST II GOLDMAN SACHS GQG PARTNERS INTL OPPORTUNITIES FUND,FII,SELL,444048884,8042.6134,Bulk,,,181.12,186.94,2026-12-09,187.59,-1.01,0.09,-1.09,,,,,,,,,,yfinance
-2026-12-08,ADANIPOWER,Adani Power Limited,GQG PARTNERS EMERGING MARKETS EQUITY FUND,FII,SELL,116539501,2110.7634,Bulk,,,181.12,186.94,2026-12-09,187.59,-1.01,0.09,-1.09,,,,,,,,,,yfinance
-2026-12-08,SHILPAMED,Shilpa Medicare Ltd,HDFC MUTUAL FUND,MF,BUY,1675818,150.1533,Block+Bulk,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,,,,,,,,,,yfinance
-2026-12-08,SHILPAMED,Shilpa Medicare Ltd,DHARMAVATI BHUTADA,Individual/HUF,SELL,977909,87.6206,Block+Bulk,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,,,,,,,,,,yfinance
-2026-12-08,SHILPAMED,Shilpa Medicare Ltd,VISHNUKANTH CHATURBHUJ BHUTADA,Individual/HUF,SELL,977909,87.6206,Block+Bulk,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,,,,,,,,,,yfinance
-2026-12-08,SHILPAMED,Shilpa Medicare Ltd,SBI LIFE INSURANCE COMPANY LIMITED,Insurance,BUY,768955,68.8984,Block,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,,,,,,,,,,yfinance
-2026-12-08,SHILPAMED,Shilpa Medicare Ltd,DEEPAK KUMAR INNANI,Individual/HUF,SELL,488955,43.8104,Block,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,,,,,,,,,,yfinance
-2026-12-08,SHILPAMED,Shilpa Medicare Ltd,ABU DHABI INVESTMENT AUTHORITY,FII,BUY,440000,39.424,Block,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,,,,,,,,,,yfinance
-2026-12-08,SHILPAMED,Shilpa Medicare Ltd,RAMAKANT INNANI,Individual/HUF,SELL,440000,39.424,Block,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,,,,,,,,,,yfinance
-2026-12-08,MKJEWELS,MK Sons Fine Jewels Ltd,A.T. TRADE OVERSEAS PRIVATE LIMITED,Other corporate,BUY,626219,10.0001,Bulk,,,159.69,156.33,2026-12-09,157.3,-1.17,0.09,-1.25,,,,,,,,,,yfinance
-2026-12-08,IVALUE,Ivalue Infosolutions Ltd,UNIFI CAPITAL PRIVATE LIMITED,Other corporate,SELL,300000,7.6686,Bulk,,,255.62,264.01,2026-12-09,285.0,9.51,0.09,9.42,,,,,,,,,,yfinance
+2026-12-07,ITALIANE,Italian Edibles Limited,SAGAR KANTILAL JAIN,Individual/HUF,BUY,204000,0.3162,Bulk,,,15.5,15.5,2026-12-08,14.75,0.0,0.26,-0.26,4.75,-0.01,4.76,,,,,,,yfinance
+2026-12-08,ADANIPOWER,Adani Power Limited,GOLDMAN SACHS TRUST II GOLDMAN SACHS GQG PARTNERS INTL OPPORTUNITIES FUND,FII,SELL,444048884,8042.6134,Bulk,,,181.12,186.94,2026-12-09,187.59,-1.01,0.09,-1.09,2.56,-0.36,2.92,,,,,,,yfinance
+2026-12-08,ADANIPOWER,Adani Power Limited,GQG PARTNERS EMERGING MARKETS EQUITY FUND,FII,SELL,116539501,2110.7634,Bulk,,,181.12,186.94,2026-12-09,187.59,-1.01,0.09,-1.09,2.56,-0.36,2.92,,,,,,,yfinance
+2026-12-08,SHILPAMED,Shilpa Medicare Ltd,HDFC MUTUAL FUND,MF,BUY,1675818,150.1533,Block+Bulk,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,5.08,-0.36,5.43,,,,,,,yfinance
+2026-12-08,SHILPAMED,Shilpa Medicare Ltd,DHARMAVATI BHUTADA,Individual/HUF,SELL,977909,87.6206,Block+Bulk,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,5.08,-0.36,5.43,,,,,,,yfinance
+2026-12-08,SHILPAMED,Shilpa Medicare Ltd,VISHNUKANTH CHATURBHUJ BHUTADA,Individual/HUF,SELL,977909,87.6206,Block+Bulk,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,5.08,-0.36,5.43,,,,,,,yfinance
+2026-12-08,SHILPAMED,Shilpa Medicare Ltd,SBI LIFE INSURANCE COMPANY LIMITED,Insurance,BUY,768955,68.8984,Block,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,5.08,-0.36,5.43,,,,,,,yfinance
+2026-12-08,SHILPAMED,Shilpa Medicare Ltd,DEEPAK KUMAR INNANI,Individual/HUF,SELL,488955,43.8104,Block,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,5.08,-0.36,5.43,,,,,,,yfinance
+2026-12-08,SHILPAMED,Shilpa Medicare Ltd,ABU DHABI INVESTMENT AUTHORITY,FII,BUY,440000,39.424,Block,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,5.08,-0.36,5.43,,,,,,,yfinance
+2026-12-08,SHILPAMED,Shilpa Medicare Ltd,RAMAKANT INNANI,Individual/HUF,SELL,440000,39.424,Block,,,896.0,919.2,2026-12-09,930.0,-4.24,0.09,-4.32,5.08,-0.36,5.43,,,,,,,yfinance
+2026-12-08,MKJEWELS,MK Sons Fine Jewels Ltd,A.T. TRADE OVERSEAS PRIVATE LIMITED,Other corporate,BUY,626219,10.0001,Bulk,,,159.69,156.33,2026-12-09,157.3,-1.17,0.09,-1.25,-2.75,-0.36,-2.39,,,,,,,yfinance
+2026-12-08,IVALUE,Ivalue Infosolutions Ltd,UNIFI CAPITAL PRIVATE LIMITED,Other corporate,SELL,300000,7.6686,Bulk,,,255.62,264.01,2026-12-09,285.0,9.51,0.09,9.42,4.81,-0.36,5.17,,,,,,,yfinance
 2026-12-08,AJPACK,A J Packaging Limited,KEYA VIMAL SALOT,Individual/HUF,BUY,249600,4.992,Bulk,,,200.0,210.0,2026-12-09,210.15,4.93,0.09,4.84,,,,,,,,,,NSE (not adjusted)
-2026-12-08,MKJEWELS,MK Sons Fine Jewels Ltd,TIGER STRATEGIES FUND -I,Other institution,SELL,308672,4.9239,Bulk,,,159.52,156.33,2026-12-09,157.3,-1.17,0.09,-1.25,,,,,,,,,,yfinance
+2026-12-08,MKJEWELS,MK Sons Fine Jewels Ltd,TIGER STRATEGIES FUND -I,Other institution,SELL,308672,4.9239,Bulk,,,159.52,156.33,2026-12-09,157.3,-1.17,0.09,-1.25,-2.75,-0.36,-2.39,,,,,,,yfinance
 2026-12-08,TAC,TAC Infosec Limited,VENUS INVESTMENTS VCC - VENUS STELLAR FUND,Other institution,BUY,205600,4.8203,Bulk,,,234.45,258.3,2026-12-09,266.0,1.95,0.09,1.87,,,,,,,,,,yfinance
-2026-12-08,MATANGI,Matangi Rubber Limited,ANUBHAV PODDAR,Individual/HUF,BUY,275000,4.73,Bulk,,,172.0,180.6,2026-12-09,182.0,4.19,0.09,4.11,,,,,,,,,,yfinance
+2026-12-08,MATANGI,Matangi Rubber Limited,ANUBHAV PODDAR,Individual/HUF,BUY,275000,4.73,Bulk,,,172.0,180.6,2026-12-09,182.0,4.19,0.09,4.11,-15.13,-0.36,-14.77,,,,,,,yfinance
 2026-12-08,AJPACK,A J Packaging Limited,NAVIN TEXTILE MARKETING PRIVATE LIMITED,Other corporate,BUY,200000,4.0,Bulk,,,200.0,210.0,2026-12-09,210.15,4.93,0.09,4.84,,,,,,,,,,NSE (not adjusted)
-2026-12-08,MATANGI,Matangi Rubber Limited,KISHAN GOPAL MOHTA,Individual/HUF,BUY,180178,3.1558,Bulk,,,175.15,180.6,2026-12-09,182.0,4.19,0.09,4.11,,,,,,,,,,yfinance
+2026-12-08,MATANGI,Matangi Rubber Limited,KISHAN GOPAL MOHTA,Individual/HUF,BUY,180178,3.1558,Bulk,,,175.15,180.6,2026-12-09,182.0,4.19,0.09,4.11,-15.13,-0.36,-14.77,,,,,,,yfinance
 2026-12-08,AJPACK,A J Packaging Limited,KHUSHBOO NAHAR,Individual/HUF,BUY,150400,3.008,Bulk,,,200.0,210.0,2026-12-09,210.15,4.93,0.09,4.84,,,,,,,,,,NSE (not adjusted)
 2026-12-08,AJPACK,A J Packaging Limited,NIRAJ RAJNIKANT SHAH,Individual/HUF,BUY,150400,3.008,Bulk,,,200.0,210.0,2026-12-09,210.15,4.93,0.09,4.84,,,,,,,,,,NSE (not adjusted)
-2026-12-08,APTECHT,Aptech Limited,UTPAL HEMENDRA SHETH,Individual/HUF,SELL,350000,2.7191,Bulk,,,77.69,77.05,2026-12-09,78.0,-3.29,0.09,-3.38,,,,,,,,,,yfinance
+2026-12-08,APTECHT,Aptech Limited,UTPAL HEMENDRA SHETH,Individual/HUF,SELL,350000,2.7191,Bulk,,,77.69,77.05,2026-12-09,78.0,-3.29,0.09,-3.38,-8.6,-0.36,-8.25,,,,,,,yfinance
 2026-12-08,AJPACK,A J Packaging Limited,ARA INVESTMENTS,Other corporate,BUY,100000,2.0997,Bulk,,,209.97,210.0,2026-12-09,210.15,4.93,0.09,4.84,,,,,,,,,,NSE (not adjusted)
 2026-12-08,MOS,Mos Utility Limited,PIYUSH VINODRAI PAREKH,Individual/HUF,BUY,2472000,1.9776,Bulk,,,8.0,7.9,2026-12-09,7.9,0.0,0.09,-0.09,,,,,,,,,,yfinance
 2026-12-08,AJPACK,A J Packaging Limited,RGSL INVESTMENT LVF 1,Other corporate,SELL,95200,1.904,Bulk,,,200.0,210.0,2026-12-09,210.15,4.93,0.09,4.84,,,,,,,,,,NSE (not adjusted)
-2026-12-08,NARMADA,Narmada Agrobase Limited,CHANAKYA OPPORTUNITIES FUND I,Other institution,SELL,1338474,1.6423,Bulk,,,12.27,12.23,2026-12-09,12.21,-13.84,0.09,-13.93,,,,,,,,,,yfinance
+2026-12-08,NARMADA,Narmada Agrobase Limited,CHANAKYA OPPORTUNITIES FUND I,Other institution,SELL,1338474,1.6423,Bulk,,,12.27,12.23,2026-12-09,12.21,-13.84,0.09,-13.93,-17.77,-0.36,-17.42,,,,,,,yfinance
 2026-12-08,MOS,Mos Utility Limited,SHRI BAJRANG COMMODITY,Individual/HUF,SELL,2000000,1.6,Bulk,,,8.0,7.9,2026-12-09,7.9,0.0,0.09,-0.09,,,,,,,,,,yfinance
 2026-12-08,CPS,C P S Shapers Limited,PANKAJ PRASOON AND (HUF),Individual/HUF,BUY,18450,1.5988,Bulk,,,866.54,908.35,2026-12-09,953.75,-1.2,0.09,-1.29,,,,,,,,,,yfinance
 2026-12-08,CPS,C P S Shapers Limited,ALPA WEALTH CREATOR,Individual/HUF,SELL,16950,1.4671,Bulk,,,865.55,908.35,2026-12-09,953.75,-1.2,0.09,-1.29,,,,,,,,,,yfinance
-2026-12-08,HECPROJECT,HEC Infra Projects Ltd,SUMANJU PROJECTS & SERVICES LIMITED,Other corporate,SELL,112103,1.1544,Bulk,,,102.98,101.15,2026-12-09,102.06,1.2,0.09,1.11,,,,,,,,,,yfinance
-2026-12-08,HECPROJECT,HEC Infra Projects Ltd,VIPIN PRAKASH MANGAL,Individual/HUF,BUY,110000,1.133,Bulk,,,103.0,101.15,2026-12-09,102.06,1.2,0.09,1.11,,,,,,,,,,yfinance
-2026-12-08,NARMADA,Narmada Agrobase Limited,KIRANBHAI TRIVEDI,Individual/HUF,BUY,645000,0.7895,Bulk,,,12.24,12.23,2026-12-09,12.21,-13.84,0.09,-13.93,,,,,,,,,,yfinance
-2026-12-08,INTENTECH,Intense Technologies Ltd,GAURAV CHANDRAKANT SHAH,Individual/HUF,BUY,148767,0.6753,Bulk,,,45.39,43.17,2026-12-09,42.5,11.72,0.09,11.63,,,,,,,,,,yfinance
-2026-12-08,NARMADA,Narmada Agrobase Limited,MILAN JAYVANTLAL MITHANI(HUF),Individual/HUF,SELL,547714,0.6704,Bulk,,,12.24,12.23,2026-12-09,12.21,-13.84,0.09,-13.93,,,,,,,,,,yfinance
+2026-12-08,HECPROJECT,HEC Infra Projects Ltd,SUMANJU PROJECTS & SERVICES LIMITED,Other corporate,SELL,112103,1.1544,Bulk,,,102.98,101.15,2026-12-09,102.06,1.2,0.09,1.11,-3.27,-0.36,-2.92,,,,,,,yfinance
+2026-12-08,HECPROJECT,HEC Infra Projects Ltd,VIPIN PRAKASH MANGAL,Individual/HUF,BUY,110000,1.133,Bulk,,,103.0,101.15,2026-12-09,102.06,1.2,0.09,1.11,-3.27,-0.36,-2.92,,,,,,,yfinance
+2026-12-08,NARMADA,Narmada Agrobase Limited,KIRANBHAI TRIVEDI,Individual/HUF,BUY,645000,0.7895,Bulk,,,12.24,12.23,2026-12-09,12.21,-13.84,0.09,-13.93,-17.77,-0.36,-17.42,,,,,,,yfinance
+2026-12-08,INTENTECH,Intense Technologies Ltd,GAURAV CHANDRAKANT SHAH,Individual/HUF,BUY,148767,0.6753,Bulk,,,45.39,43.17,2026-12-09,42.5,11.72,0.09,11.63,5.46,-0.36,5.82,,,,,,,yfinance
+2026-12-08,NARMADA,Narmada Agrobase Limited,MILAN JAYVANTLAL MITHANI(HUF),Individual/HUF,SELL,547714,0.6704,Bulk,,,12.24,12.23,2026-12-09,12.21,-13.84,0.09,-13.93,-17.77,-0.36,-17.42,,,,,,,yfinance
 2026-12-08,AESTHETIK,Aesthetik Engineers Ltd,PURV FLEXIPACK LIMITED,Other corporate,SELL,94000,0.6501,Bulk,,,69.16,68.95,2026-12-09,67.55,-0.81,0.09,-0.9,,,,,,,,,,NSE (not adjusted)
-2026-12-08,AKG,AKG Exim Limited,KALAPI VINIT NAGADA,Individual/HUF,SELL,750000,0.612,Bulk,,,8.16,8.16,2026-12-09,8.16,-0.37,0.09,-0.45,,,,,,,,,,yfinance
+2026-12-08,AKG,AKG Exim Limited,KALAPI VINIT NAGADA,Individual/HUF,SELL,750000,0.612,Bulk,,,8.16,8.16,2026-12-09,8.16,-0.37,0.09,-0.45,-1.1,-0.36,-0.75,,,,,,,yfinance
 2026-12-08,DIGIKORE,Digikore Studios Limited,SURESH KUMAR AGARWAL,Individual/HUF,BUY,79600,0.349,Bulk,,,43.85,43.9,2026-12-09,44.0,-10.11,0.09,-10.2,,,,,,,,,,yfinance
 2026-12-08,ACCORD,Accord Synergy Limited,MANOJ AGARWAL,Individual/HUF,BUY,33000,0.2741,Bulk,,,83.05,83.05,2026-12-09,78.95,7.22,0.09,7.13,,,,,,,,,,yfinance
 2026-12-08,ITALIANE,Italian Edibles Limited,AKSHAY MAKHIJA,Individual/HUF,SELL,120000,0.177,Bulk,,,14.75,14.75,2026-12-09,14.05,0.0,0.09,-0.09,,,,,,,,,,yfinance
@@ -630,7 +630,7 @@ date,symbol,company,investor,investor_type,action,shares,amount_cr,reported_as,c
 2026-12-08,ITALIANE,Italian Edibles Limited,7SEA INVESTMENTS,Other corporate,SELL,100000,0.1475,Bulk,,,14.75,14.75,2026-12-09,14.05,0.0,0.09,-0.09,,,,,,,,,,yfinance
 2026-12-08,ITALIANE,Italian Edibles Limited,ASHOK MAGANLAL SHAH,Individual/HUF,BUY,98000,0.1448,Bulk,,,14.78,14.75,2026-12-09,14.05,0.0,0.09,-0.09,,,,,,,,,,yfinance
 2026-12-08,ITALIANE,Italian Edibles Limited,AKSHAY MAKHIJA,Individual/HUF,SELL,96000,0.1416,Bulk,,,14.75,14.75,2026-12-09,14.05,0.0,0.09,-0.09,,,,,,,,,,yfinance
-2026-12-08,TECILCHEM,TECIL Chem And Hydro Powe,CANARA BANK,Other institution,SELL,95578,0.0718,Bulk,,,7.51,7.19,2026-12-09,7.49,-2.94,0.09,-3.02,,,,,,,,,,yfinance
+2026-12-08,TECILCHEM,TECIL Chem And Hydro Powe,CANARA BANK,Other institution,SELL,95578,0.0718,Bulk,,,7.51,7.19,2026-12-09,7.49,-2.94,0.09,-3.02,61.01,-0.36,61.37,,,,,,,yfinance
 2026-12-09,PAYTM,One 97 Communications Ltd,SAIF III MAURITIUS COMPANY LIMITED,Promoter/PE-VC,SELL,7650828,1307.6413,Block+Bulk,,,1709.15,1718.0,2026-12-10,1718.0,-0.83,-0.66,-0.17,,,,,,,,,,yfinance
 2026-12-09,PAYTM,One 97 Communications Ltd,SAIF PARTNERS INDIA IV LIMITED,Promoter/PE-VC,SELL,3248031,555.1372,Block+Bulk,,,1709.15,1718.0,2026-12-10,1718.0,-0.83,-0.66,-0.17,,,,,,,,,,yfinance
 2026-12-09,PAYTM,One 97 Communications Ltd,SOCIETE GENERALE,FII,BUY,2490584,425.6782,Block,,,1709.15,1718.0,2026-12-10,1718.0,-0.83,-0.66,-0.17,,,,,,,,,,yfinance
@@ -766,45 +766,45 @@ date,symbol,company,investor,investor_type,action,shares,amount_cr,reported_as,c
 2026-12-11,STYLEBAAZA,Baazar Style Retail Ltd,DINESH AGARWAL (HUF),Individual/HUF,SELL,520000,31.8734,Bulk,,,612.95,619.05,2026-12-14,629.0,3.26,-0.3,3.56,,,,,,,,,,yfinance
 2026-12-11,INTEGRIS,Integris Medtech Limited,BNP PARIBAS FINANCIAL MARKETS,FII,SELL,634485,30.862,Bulk,,,486.41,503.55,2026-12-14,506.0,0.69,-0.3,0.99,,,,,,,,,,yfinance
 2026-12-11,HUBTOWN,Ackruti City Limited,NOMURA SINGAPORE LIMITED,FII,BUY,1275000,30.2175,Bulk,,,237.0,238.14,2026-12-14,241.5,-1.11,-0.3,-0.82,,,,,,,,,,yfinance
-2026-12-11,FAZE3Q,Faze Three Limited,ASHISH KACHOLIA,Individual/HUF,SELL,133477,8.4391,Bulk,,,632.25,661.0,,,,,,,,,,,,,,,yfinance
+2026-12-11,FAZE3Q,Faze Three Limited,ASHISH KACHOLIA,Individual/HUF,SELL,133477,8.4391,Bulk,,,632.25,661.0,2026-12-14,655.0,-5.28,-0.3,-4.99,,,,,,,,,,yfinance
 2026-12-11,MONOMARK,Monomark Engineering (I)L,ANIRUDH DAMANI,Individual/HUF,BUY,1020486,8.1374,Bulk,,,79.74,81.46,2026-12-14,82.2,-0.96,-0.3,-0.66,,,,,,,,,,yfinance
 2026-12-11,SBTAPES,Shree Balajee Tapes N P L,RG HUF,Individual/HUF,BUY,300000,3.42,Bulk,,,114.0,119.7,2026-12-14,125.65,0.0,-0.3,0.3,,,,,,,,,,NSE (not adjusted)
 2026-12-11,SBTAPES,Shree Balajee Tapes N P L,THE RAAVI SAMRIDDHI TRUST,Other corporate,BUY,300000,3.42,Bulk,,,114.0,119.7,2026-12-14,125.65,0.0,-0.3,0.3,,,,,,,,,,NSE (not adjusted)
 2026-12-11,SBTAPES,Shree Balajee Tapes N P L,ATUL GARG,Individual/HUF,BUY,200400,2.2846,Bulk,,,114.0,119.7,2026-12-14,125.65,0.0,-0.3,0.3,,,,,,,,,,NSE (not adjusted)
 2026-12-11,SHADOWFAX,Shadowfax Technologies L,AMERICAN FUNDS INSURANCE SERIES GLOBAL SMALL CAPITALIZATION FUND,Insurance,BUY,55805,1.6764,Block,,,300.4,323.1,2026-12-14,325.0,-0.42,-0.3,-0.12,,,,,,,,,,yfinance
-2026-12-11,BI,Bilcare Ltd.,GUTTIKONDA RAJASEKHAR,Individual/HUF,BUY,125245,1.5718,Bulk,,,125.5,126.65,,,,,,,,,,,,,,,yfinance
+2026-12-11,BI,Bilcare Ltd.,GUTTIKONDA RAJASEKHAR,Individual/HUF,BUY,125245,1.5718,Bulk,,,125.5,126.65,2026-12-14,132.0,0.74,-0.3,1.04,,,,,,,,,,yfinance
 2026-12-11,SBTAPES,Shree Balajee Tapes N P L,UDITI MURARKA,Individual/HUF,BUY,56400,0.643,Bulk,,,114.0,119.7,2026-12-14,125.65,0.0,-0.3,0.3,,,,,,,,,,NSE (not adjusted)
-2026-12-11,VINEETLAB,Vineet Laboratories Ltd,GALAXY PRIME PRIVATE LIMITED,Other corporate,SELL,136091,0.5034,Bulk,,,36.99,36.57,,,,,,,,,,,,,,,yfinance
-2026-12-11,VINEETLAB,Vineet Laboratories Ltd,VIJAY RAM BABU,Individual/HUF,BUY,130000,0.4807,Bulk,,,36.98,36.57,,,,,,,,,,,,,,,yfinance
-2026-12-11,AHIMSA,Ahimsa Industries Ltd.,FIVEX CAPITAL VCC - FIVEX EMERGING STAR FUND,Other institution,BUY,165000,0.4678,Bulk,,,28.35,28.35,,,,,,,,,,,,,,,yfinance
-2026-12-11,AHIMSA,Ahimsa Industries Ltd.,CRAFT EMERGING MARKET FUND PCC-ELITE CAPITAL FUND,Other institution,SELL,87000,0.2466,Bulk,,,28.35,28.35,,,,,,,,,,,,,,,yfinance
-2026-12-14,GMRAIRPORT,GMR AIRPORTS LIMITED,GQG PARTNERS EMERGING MARKETS EQUITY FUND,FII,SELL,117782306,1095.3754,Bulk,,,93.0,92.93,,,,,,,,,,,,,,,yfinance
-2026-12-14,DELHIVERY,Delhivery Limited,NEXUS VENTURES III LIMITED,Other corporate,SELL,5343964,253.865,Bulk,,,475.05,468.25,,,,,,,,,,,,,,,yfinance
-2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,MAYANK PODDAR,Individual/HUF,SELL,5000000,252.5,Block+Bulk,,,505.0,517.6,,,,,,,,,,,,,,,yfinance
-2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,SAGEONE INVESTMENT MANAGERS LLP,Other institution,BUY,1980198,100.0,Block,,,505.0,517.6,,,,,,,,,,,,,,,yfinance
-2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,BUOYANT CAPITAL PRIVATE LIMITED,Other institution,BUY,1400000,70.7,Block,,,505.0,517.6,,,,,,,,,,,,,,,yfinance
-2026-12-14,BALUFORGE,Balu Forge Industries Ltd,MORGAN STANLEY ASIA SINGAPORE PTE,FII,BUY,1200000,62.25,Bulk,,,518.75,526.7,,,,,,,,,,,,,,,yfinance
-2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,KOTAK MAHINDRA MUTUAL FUND,MF,BUY,1025743,51.8,Block,,,505.0,517.6,,,,,,,,,,,,,,,yfinance
-2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,SAGEONE-FLAGSHIP GROWTH OE FUND,Other institution,BUY,594059,30.0,Block,,,505.0,517.6,,,,,,,,,,,,,,,yfinance
-2026-12-14,STYLEBAAZA,Baazar Style Retail Ltd,LIFE LINE MARKETING PVT LTD.,Other corporate,SELL,441000,28.2699,Bulk,,,641.04,649.5,,,,,,,,,,,,,,,yfinance
-2026-12-14,TAC,TAC Infosec Limited,VIJAY KISHANLAL KEDIA,Individual/HUF,SELL,600000,18.7356,Bulk,,,312.26,,,,,,,,,,,,,,,,yfinance
-2026-12-14,GUJVICTORY,Gujarat Victory Forging L,KIRI INDUSTRIES LIMITED,Other corporate,BUY,1200000,18.24,Bulk,,,152.0,150.81,,,,,,,,,,,,,,,yfinance
-2026-12-14,STUDDS,Studds Accessories Ltd,PGIM INDIA EQUITY GROWTH OPPORTUNITIES FUND SERIES II,Other institution,BUY,300000,15.9402,Bulk,,,531.34,527.0,,,,,,,,,,,,,,,yfinance
-2026-12-14,IVALUE,Ivalue Infosolutions Ltd,GAURAV CHANDRA,Individual/HUF,SELL,484235,15.2636,Bulk,,,315.21,323.42,,,,,,,,,,,,,,,yfinance
-2026-12-14,ARIS,Arisinfra Solutions Ltd,MEENA ASHWIN KOTHARI,Individual/HUF,SELL,602500,12.8308,Bulk,,,212.96,,,,,,,,,,,,,,,,yfinance
-2026-12-14,GUJVICTORY,Gujarat Victory Forging L,ZEAL GLOBAL OPPORTUNITIES FUND,Other institution,SELL,688956,10.4466,Bulk,,,151.63,150.81,,,,,,,,,,,,,,,yfinance
-2026-12-14,GUJVICTORY,Gujarat Victory Forging L,F3 ADVISORS PRIVATE LIMITED,Other corporate,BUY,600000,8.9946,Bulk,,,149.91,150.81,,,,,,,,,,,,,,,yfinance
-2026-12-14,TAC,TAC Infosec Limited,EBISU GLOBAL OPPORTUNITIES FUND LIMITED,Other institution,BUY,250000,7.751,Bulk,,,310.04,,,,,,,,,,,,,,,,yfinance
-2026-12-14,GUJVICTORY,Gujarat Victory Forging L,NOVA GLOBAL OPPORTUNITIES FUND PCC - TOUCHSTONE,Other institution,SELL,459327,7.0383,Bulk,,,153.23,150.81,,,,,,,,,,,,,,,yfinance
-2026-12-14,TAC,TAC Infosec Limited,VENUS INVESTMENTS VCC - VENUS STELLAR FUND,Other institution,BUY,200000,6.277,Bulk,,,313.85,,,,,,,,,,,,,,,,yfinance
-2026-12-14,MOMSBELIEF,Rays of Belief Limited,VINEY GROWTH FUND,Other institution,SELL,163813,4.8865,Bulk,,,298.3,296.05,,,,,,,,,,,,,,,yfinance
+2026-12-11,VINEETLAB,Vineet Laboratories Ltd,GALAXY PRIME PRIVATE LIMITED,Other corporate,SELL,136091,0.5034,Bulk,,,36.99,36.57,2026-12-14,37.25,-2.23,-0.3,-1.93,,,,,,,,,,yfinance
+2026-12-11,VINEETLAB,Vineet Laboratories Ltd,VIJAY RAM BABU,Individual/HUF,BUY,130000,0.4807,Bulk,,,36.98,36.57,2026-12-14,37.25,-2.23,-0.3,-1.93,,,,,,,,,,yfinance
+2026-12-11,AHIMSA,Ahimsa Industries Ltd.,FIVEX CAPITAL VCC - FIVEX EMERGING STAR FUND,Other institution,BUY,165000,0.4678,Bulk,,,28.35,28.35,2026-12-14,28.35,0.0,-0.3,0.3,,,,,,,,,,yfinance
+2026-12-11,AHIMSA,Ahimsa Industries Ltd.,CRAFT EMERGING MARKET FUND PCC-ELITE CAPITAL FUND,Other institution,SELL,87000,0.2466,Bulk,,,28.35,28.35,2026-12-14,28.35,0.0,-0.3,0.3,,,,,,,,,,yfinance
+2026-12-14,GMRAIRPORT,GMR AIRPORTS LIMITED,GQG PARTNERS EMERGING MARKETS EQUITY FUND,FII,SELL,117782306,1095.3754,Bulk,,,93.0,92.93,2026-12-15,93.09,0.82,-0.44,1.26,,,,,,,,,,yfinance
+2026-12-14,DELHIVERY,Delhivery Limited,NEXUS VENTURES III LIMITED,Other corporate,SELL,5343964,253.865,Bulk,,,475.05,468.25,2026-12-15,470.0,1.49,-0.44,1.93,,,,,,,,,,yfinance
+2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,MAYANK PODDAR,Individual/HUF,SELL,5000000,252.5,Block+Bulk,,,505.0,517.6,2026-12-15,517.95,1.43,-0.44,1.87,,,,,,,,,,yfinance
+2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,SAGEONE INVESTMENT MANAGERS LLP,Other institution,BUY,1980198,100.0,Block,,,505.0,517.6,2026-12-15,517.95,1.43,-0.44,1.87,,,,,,,,,,yfinance
+2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,BUOYANT CAPITAL PRIVATE LIMITED,Other institution,BUY,1400000,70.7,Block,,,505.0,517.6,2026-12-15,517.95,1.43,-0.44,1.87,,,,,,,,,,yfinance
+2026-12-14,BALUFORGE,Balu Forge Industries Ltd,MORGAN STANLEY ASIA SINGAPORE PTE,FII,BUY,1200000,62.25,Bulk,,,518.75,526.7,2026-12-15,532.0,-2.46,-0.44,-2.02,,,,,,,,,,yfinance
+2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,KOTAK MAHINDRA MUTUAL FUND,MF,BUY,1025743,51.8,Block,,,505.0,517.6,2026-12-15,517.95,1.43,-0.44,1.87,,,,,,,,,,yfinance
+2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,SAGEONE-FLAGSHIP GROWTH OE FUND,Other institution,BUY,594059,30.0,Block,,,505.0,517.6,2026-12-15,517.95,1.43,-0.44,1.87,,,,,,,,,,yfinance
+2026-12-14,STYLEBAAZA,Baazar Style Retail Ltd,LIFE LINE MARKETING PVT LTD.,Other corporate,SELL,441000,28.2699,Bulk,,,641.04,649.5,2026-12-15,656.9,5.83,-0.44,6.27,,,,,,,,,,yfinance
+2026-12-14,TAC,TAC Infosec Limited,VIJAY KISHANLAL KEDIA,Individual/HUF,SELL,600000,18.7356,Bulk,,,312.26,313.85,,,,,,,,,,,,,,,yfinance
+2026-12-14,GUJVICTORY,Gujarat Victory Forging L,KIRI INDUSTRIES LIMITED,Other corporate,BUY,1200000,18.24,Bulk,,,152.0,150.81,2026-12-15,150.0,-0.03,-0.44,0.41,,,,,,,,,,yfinance
+2026-12-14,STUDDS,Studds Accessories Ltd,PGIM INDIA EQUITY GROWTH OPPORTUNITIES FUND SERIES II,Other institution,BUY,300000,15.9402,Bulk,,,531.34,527.0,2026-12-15,523.0,-5.13,-0.44,-4.7,,,,,,,,,,yfinance
+2026-12-14,IVALUE,Ivalue Infosolutions Ltd,GAURAV CHANDRA,Individual/HUF,SELL,484235,15.2636,Bulk,,,315.21,323.42,2026-12-15,321.81,-7.18,-0.44,-6.74,,,,,,,,,,yfinance
+2026-12-14,ARIS,Arisinfra Solutions Ltd,MEENA ASHWIN KOTHARI,Individual/HUF,SELL,602500,12.8308,Bulk,,,212.96,212.6,2026-12-15,217.0,-3.9,-0.44,-3.46,,,,,,,,,,yfinance
+2026-12-14,GUJVICTORY,Gujarat Victory Forging L,ZEAL GLOBAL OPPORTUNITIES FUND,Other institution,SELL,688956,10.4466,Bulk,,,151.63,150.81,2026-12-15,150.0,-0.03,-0.44,0.41,,,,,,,,,,yfinance
+2026-12-14,GUJVICTORY,Gujarat Victory Forging L,F3 ADVISORS PRIVATE LIMITED,Other corporate,BUY,600000,8.9946,Bulk,,,149.91,150.81,2026-12-15,150.0,-0.03,-0.44,0.41,,,,,,,,,,yfinance
+2026-12-14,TAC,TAC Infosec Limited,EBISU GLOBAL OPPORTUNITIES FUND LIMITED,Other institution,BUY,250000,7.751,Bulk,,,310.04,313.85,,,,,,,,,,,,,,,yfinance
+2026-12-14,GUJVICTORY,Gujarat Victory Forging L,NOVA GLOBAL OPPORTUNITIES FUND PCC - TOUCHSTONE,Other institution,SELL,459327,7.0383,Bulk,,,153.23,150.81,2026-12-15,150.0,-0.03,-0.44,0.41,,,,,,,,,,yfinance
+2026-12-14,TAC,TAC Infosec Limited,VENUS INVESTMENTS VCC - VENUS STELLAR FUND,Other institution,BUY,200000,6.277,Bulk,,,313.85,313.85,,,,,,,,,,,,,,,yfinance
+2026-12-14,MOMSBELIEF,Rays of Belief Limited,VINEY GROWTH FUND,Other institution,SELL,163813,4.8865,Bulk,,,298.3,296.05,2026-12-15,300.0,0.77,-0.44,1.21,,,,,,,,,,yfinance
 2026-12-14,SFABTECH,Shreyas Fabtech Limited,RGSL INVESTMENT LVF 1,Other corporate,SELL,602000,4.813,Bulk,,,79.95,81.45,,,,,,,,,,,,,,,NSE (not adjusted)
-2026-12-14,MOMSBELIEF,Rays of Belief Limited,TRADE STATION VENTURES,Other corporate,BUY,150000,4.5078,Bulk,,,300.52,296.05,,,,,,,,,,,,,,,yfinance
-2026-12-14,ELECTHERM,Electrotherm (India) Ltd,SANDEEP KUMAR SAWARMAL HISARIA,Individual/HUF,SELL,73685,4.3844,Bulk,,,595.02,,,,,,,,,,,,,,,,yfinance
+2026-12-14,MOMSBELIEF,Rays of Belief Limited,TRADE STATION VENTURES,Other corporate,BUY,150000,4.5078,Bulk,,,300.52,296.05,2026-12-15,300.0,0.77,-0.44,1.21,,,,,,,,,,yfinance
+2026-12-14,ELECTHERM,Electrotherm (India) Ltd,SANDEEP KUMAR SAWARMAL HISARIA,Individual/HUF,SELL,73685,4.3844,Bulk,,,595.02,598.25,2026-12-15,614.9,-6.17,-0.44,-5.73,,,,,,,,,,yfinance
 2026-12-14,SFABTECH,Shreyas Fabtech Limited,AMIT RAJENDRA PRASAD AGARWAL,Individual/HUF,BUY,500000,3.9975,Bulk,,,79.95,81.45,,,,,,,,,,,,,,,NSE (not adjusted)
 2026-12-14,SFABTECH,Shreyas Fabtech Limited,CRAFT EMERGING MARKET FUND PCC-CITADEL CAPITAL FUND,Other institution,BUY,500000,3.87,Bulk,,,77.4,81.45,,,,,,,,,,,,,,,NSE (not adjusted)
 2026-12-14,SFABTECH,Shreyas Fabtech Limited,ATIVEER FINANCE CONSULTANTS LIMITED,Other corporate,BUY,370000,2.9581,Bulk,,,79.95,81.45,,,,,,,,,,,,,,,NSE (not adjusted)
-2026-12-14,BI,Bilcare Ltd.,GUTTIKONDA RAJASEKHAR,Individual/HUF,BUY,202827,2.5662,Bulk,,,126.52,,,,,,,,,,,,,,,,yfinance
+2026-12-14,BI,Bilcare Ltd.,GUTTIKONDA RAJASEKHAR,Individual/HUF,BUY,202827,2.5662,Bulk,,,126.52,132.98,2026-12-15,135.0,-6.38,-0.44,-5.94,,,,,,,,,,yfinance
 2026-12-14,MACOBSTECH,Macobs Technologies Ltd,ACME CORPORATE ADVISORS PRIVATE LIMITED,Other corporate,BUY,126400,2.4522,Bulk,,,194.0,194.0,,,,,,,,,,,,,,,NSE (not adjusted)
 2026-12-14,MACOBSTECH,Macobs Technologies Ltd,RAMAN TALWAR,Individual/HUF,SELL,126400,2.4522,Bulk,,,194.0,194.0,,,,,,,,,,,,,,,NSE (not adjusted)
 2026-12-14,SFABTECH,Shreyas Fabtech Limited,KAMLESH JITENDRA JHAVERI,Individual/HUF,BUY,264000,2.1128,Bulk,,,80.03,81.45,,,,,,,,,,,,,,,NSE (not adjusted)
@@ -817,8 +817,39 @@ date,symbol,company,investor,investor_type,action,shares,amount_cr,reported_as,c
 2026-12-14,AMBANIORGO,AMBANI ORGOCHEM LIMITED,U.K.VORA,Individual/HUF,BUY,49000,1.0622,Bulk,,,216.78,220.4,,,,,,,,,,,,,,,NSE (not adjusted)
 2026-12-14,SFABTECH,Shreyas Fabtech Limited,KIFS ENTERPRISE,Individual/HUF,BUY,130000,1.0451,Bulk,,,80.39,81.45,,,,,,,,,,,,,,,NSE (not adjusted)
 2026-12-14,SFABTECH,Shreyas Fabtech Limited,SHIV PARVATI LEASING PRIVATE LIMITED,Other corporate,BUY,126000,1.0074,Bulk,,,79.95,81.45,,,,,,,,,,,,,,,NSE (not adjusted)
-2026-12-14,RELIABLE,Reliable Data Service Ltd,JE KE INVESTMENTS,Other corporate,BUY,77000,0.8995,Bulk,,,116.82,,,,,,,,,,,,,,,,yfinance
+2026-12-14,RELIABLE,Reliable Data Service Ltd,JE KE INVESTMENTS,Other corporate,BUY,77000,0.8995,Bulk,,,116.82,116.78,2026-12-15,116.01,2.35,-0.44,2.79,,,,,,,,,,yfinance
 2026-12-14,SFABTECH,Shreyas Fabtech Limited,MUTHA MANISH,Individual/HUF,BUY,104000,0.8315,Bulk,,,79.95,81.45,,,,,,,,,,,,,,,NSE (not adjusted)
-2026-12-14,RELIABLE,Reliable Data Service Ltd,REAL OUTSOURCING SERVICES LIMITED,Other corporate,SELL,69010,0.8281,Bulk,,,120.0,,,,,,,,,,,,,,,,yfinance
-2026-12-14,IEML,Indian Emulsifiers Ltd,YASH DASHARATH GOTARANE,Individual/HUF,BUY,106500,0.328,Bulk,,,30.8,,,,,,,,,,,,,,,,yfinance
-2026-12-14,UNIVAFOODS,Univa Foods Limited,UDAY RAMESH SHAH,Individual/HUF,SELL,84079,0.0878,Bulk,,,10.44,,,,,,,,,,,,,,,,yfinance
+2026-12-14,RELIABLE,Reliable Data Service Ltd,REAL OUTSOURCING SERVICES LIMITED,Other corporate,SELL,69010,0.8281,Bulk,,,120.0,116.78,2026-12-15,116.01,2.35,-0.44,2.79,,,,,,,,,,yfinance
+2026-12-14,IEML,Indian Emulsifiers Ltd,YASH DASHARATH GOTARANE,Individual/HUF,BUY,106500,0.328,Bulk,,,30.8,30.8,,,,,,,,,,,,,,,yfinance
+2026-12-14,UNIVAFOODS,Univa Foods Limited,UDAY RAMESH SHAH,Individual/HUF,SELL,84079,0.0878,Bulk,,,10.44,10.44,,,,,,,,,,,,,,,yfinance
+2026-12-15,POONAWALLA,Poonawalla Fincorp Ltd,MAYANK PODDAR,Individual/HUF,SELL,5000000,252.5,Block,,,505.0,525.35,,,,,,,,,,,,,,,yfinance
+2026-12-15,POONAWALLA,Poonawalla Fincorp Ltd,SAGEONE INVESTMENT MANAGERS LLP,Other institution,BUY,1980198,100.0,Block,,,505.0,525.35,,,,,,,,,,,,,,,yfinance
+2026-12-15,POONAWALLA,Poonawalla Fincorp Ltd,BUOYANT CAPITAL PRIVATE LIMITED,Other institution,BUY,1400000,70.7,Block,,,505.0,525.35,,,,,,,,,,,,,,,yfinance
+2026-12-15,POONAWALLA,Poonawalla Fincorp Ltd,KOTAK MAHINDRA MUTUAL FUND,MF,BUY,1025743,51.8,Block,,,505.0,525.35,,,,,,,,,,,,,,,yfinance
+2026-12-15,BAJAJHCARE,Bajaj Healthcare Limited,VIJAY KISHANLAL KEDIA,Individual/HUF,BUY,800000,31.5088,Bulk,,,393.86,414.05,,,,,,,,,,,,,,,yfinance
+2026-12-15,BAJAJHCARE,Bajaj Healthcare Limited,SWASTIK CAPITAL,Individual/HUF,SELL,782574,30.8412,Bulk,,,394.1,414.05,,,,,,,,,,,,,,,yfinance
+2026-12-15,POONAWALLA,Poonawalla Fincorp Ltd,SAGEONE-FLAGSHIP GROWTH OE FUND,Other institution,BUY,594059,30.0,Block,,,505.0,525.35,,,,,,,,,,,,,,,yfinance
+2026-12-15,ONIXSOLAR,Onix Solar Energy Ltd.,ABHISHEK ASHVINBHAI KAMDAR,Individual/HUF,BUY,967498,28.875,Bulk,,,298.45,298.35,,,,,,,,,,,,,,,yfinance
+2026-12-15,HUBTOWN,Ackruti City Limited,TIGER STRATEGIES FUND -I,Other institution,SELL,1181818,28.3648,Bulk,,,240.01,240.39,,,,,,,,,,,,,,,yfinance
+2026-12-15,LCCPROJECT,LCC Projects Limited,KIRTAN MANEKLAL RUPARELIYA,Individual/HUF,BUY,1612175,19.5073,Bulk,,,121.0,121.07,,,,,,,,,,,,,,,yfinance
+2026-12-15,ONIXSOLAR,Onix Solar Energy Ltd.,ABHISHEK ASHVINBHAI KAMDAR HUF,Individual/HUF,SELL,575000,17.1724,Bulk,,,298.65,298.35,,,,,,,,,,,,,,,yfinance
+2026-12-15,TAC,TAC Infosec Limited,ANKIT VIJAY KEDIA,Individual/HUF,SELL,490000,15.4855,Bulk,,,316.03,,,,,,,,,,,,,,,,yfinance
+2026-12-15,YATRA,Yatra Online Limited,ALPHA ALTERNATIVES FINANCIAL SERVICES PRIVATE LIMITED,Other corporate,BUY,1500000,15.369,Bulk,,,102.46,102.07,,,,,,,,,,,,,,,yfinance
+2026-12-15,ONIXSOLAR,Onix Solar Energy Ltd.,ONIX RENEWABLE LIMITED,Group entity,SELL,459171,13.6943,Bulk,,,298.24,298.35,,,,,,,,,,,,,,,yfinance
+2026-12-15,YATRA,Yatra Online Limited,ALPHA ALTERNATIVES EQUITY ABSOLUTE RETURN FUND,Other institution,BUY,1200000,12.3936,Bulk,,,103.28,102.07,,,,,,,,,,,,,,,yfinance
+2026-12-15,TAC,TAC Infosec Limited,VENUS INVESTMENTS VCC - VENUS STELLAR FUND,Other institution,BUY,287800,9.4162,Bulk,,,327.18,,,,,,,,,,,,,,,,yfinance
+2026-12-15,TAC,TAC Infosec Limited,VIJAY KISHANLAL KEDIA,Individual/HUF,SELL,167000,5.5027,Bulk,,,329.5,,,,,,,,,,,,,,,,yfinance
+2026-12-15,MEHTAHITEC,Mehta Hitech Industries L,SUNRISE INVESTMENT OPPORTUNITIES FUND,Other institution,BUY,174000,4.698,Bulk,,,270.0,268.9,,,,,,,,,,,,,,,yfinance
+2026-12-15,MEHTAHITEC,Mehta Hitech Industries L,SHREE GAUTAM ENTERPRISE PRIVATE LIMITED,Other corporate,BUY,135000,3.6366,Bulk,,,269.38,268.9,,,,,,,,,,,,,,,yfinance
+2026-12-15,MOS,Mos Utility Limited,PIYUSH VINODRAI PAREKH,Individual/HUF,BUY,3476000,2.6939,Bulk,,,7.75,,,,,,,,,,,,,,,,yfinance
+2026-12-15,AARNAV,Aarnav Fashions Limited,JASH SUMIT AGARWAL,Individual/HUF,BUY,540000,1.9877,Bulk,,,36.81,36.85,,,,,,,,,,,,,,,yfinance
+2026-12-15,AARNAV,Aarnav Fashions Limited,AGARWAL AARNAV SUMIT,Individual/HUF,BUY,508492,1.8707,Bulk,,,36.79,36.85,,,,,,,,,,,,,,,yfinance
+2026-12-15,ACETEC,Acetech E-Commerce Ltd,MERIDIAN ARK FUND,Other institution,BUY,135600,1.817,Bulk,,,134.0,,,,,,,,,,,,,,,,NSE (not adjusted)
+2026-12-15,AARNAV,Aarnav Fashions Limited,AMAN RUCHIN JAIN,Individual/HUF,SELL,300000,1.1055,Bulk,,,36.85,36.85,,,,,,,,,,,,,,,yfinance
+2026-12-15,AMBANIORGO,AMBANI ORGOCHEM LIMITED,SIDHACHAKRA ENTERPRISE LLP,Other corporate,SELL,50000,1.105,Bulk,,,221.0,,,,,,,,,,,,,,,,NSE (not adjusted)
+2026-12-15,URAVIDEF,URAVI DEFENCE & TECH LTD,SHITALBEN SHAILESHKUMAR THAKKAR,Individual/HUF,SELL,81506,0.7818,Bulk,,,95.92,95.81,,,,,,,,,,,,,,,yfinance
+2026-12-15,GATECH,GACM Technologies Limited,AKANKSHA SHARMA,Individual/HUF,SELL,11000000,0.539,Bulk,,,0.49,0.48,,,,,,,,,,,,,,,yfinance
+2026-12-15,PREMIUM,Premium Plast Limited,CATALYST NEW INDIA FUND,Other institution,SELL,111000,0.4884,Bulk,,,44.0,,,,,,,,,,,,,,,,NSE (not adjusted)
+2026-12-15,DHARAN,DHARAN INFRA-EPC LIMITED,RAJ KUMAR AND SONS HUF,Individual/HUF,BUY,29263602,0.1756,Bulk,,,0.06,0.06,,,,,,,,,,,,,,,yfinance
+2026-12-15,DHTL,Docmode Health Tech Ltd,RAMESH KUMAR JAIN,Individual/HUF,SELL,60000,0.0967,Bulk,,,16.12,,,,,,,,,,,,,,,,yfinance
+2026-12-15,DHTL,Docmode Health Tech Ltd,RAMESH JAIN HUF,Individual/HUF,BUY,28000,0.0476,Bulk,,,17.0,,,,,,,,,,,,,,,,yfinance

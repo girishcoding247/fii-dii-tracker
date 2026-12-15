@@ -1,4 +1,4 @@
-# Deals summary for 2026-12-14
+# Deals summary for 2026-12-15
 
 _Watchlist for further research only, **not buy/sell advice**. Built from NSE block and bulk deals; MF, insurance and FII count as institutions; churn and related-party trades are left out. Whether the score has meant anything: see [backtest.md](backtest.md)._
 
@@ -28,12 +28,13 @@ Promoters, PE / VC funds or others selling while institutions bought, last 5 tra
 | 2026-12-10 | **MPHASIS** | Promoter/PE-VC: BCP TOPCO IX PTE. LTD. (5544.6 cr) | 5,545 | 4,731 | 22 |
 | 2026-12-09 | **PAYTM** | Promoter/PE-VC: SAIF III MAURITIUS COMPANY LIMITED (1307.6 cr); SAIF PARTNERS INDIA IV LIMITED (555.1 cr); ELEVATION CAPITAL V FII HOLDINGS LIMITED (136.9 cr) | 2,000 | 1,972 | 12 |
 | 2026-12-10 | **MEESHO** | Promoter/PE-VC: ELEVATION CAPITAL V LIMITED (932.8 cr); PEAK XV PARTNERS INVESTMENTS V (932.8 cr) | 1,866 | 1,454 | 20 |
-| 2026-12-08 | **SHILPAMED** | Individual/HUF: DHARMAVATI BHUTADA (87.6 cr); VISHNUKANTH CHATURBHUJ BHUTADA (87.6 cr); DEEPAK KUMAR INNANI (43.8 cr) | 258 | 258 | 3 |
 | 2026-12-14 | **POONAWALLA** | Individual/HUF: MAYANK PODDAR (252.5 cr) | 252 | 52 | 1 |
+| 2026-12-15 | **POONAWALLA** | Individual/HUF: MAYANK PODDAR (252.5 cr) | 252 | 52 | 1 |
 
 ## Data-quality warnings
 
 - 10 recent day(s) may be incomplete (NSE list cut at 70 rows): 2026-11-23, 2026-11-25, 2026-11-26, 2026-11-27, 2026-11-30.
-- 45 stock(s) use NSE prices not adjusted for splits / bonuses; their returns can jump.
-- 55% of the latest day's deal value was churn (prop / algo / brokers / round trips) and was left out.
+- Latest day(s) 2026-12-15 come from NSE's same-day list; they are re-checked against official history over the next days.
+- 47 stock(s) use NSE prices not adjusted for splits / bonuses; their returns can jump.
+- 79% of the latest day's deal value was churn (prop / algo / brokers / round trips) and was left out.
 - Big investors labelled by keyword guess only (add them to config/investor_map.csv): RESILIENT ASSET MANAGEMENT B V → FII; NIRMAL BHANWARLAL JAIN → Individual/HUF; RAKESH CHOPDAR → Individual/HUF; GRASIM INDUSTRIES LIMITED → Other corporate; CITIGROUP GLOBAL MARKETS MAURITIUS PRIVATE LIMITED → FII.
