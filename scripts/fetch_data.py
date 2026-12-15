@@ -18,13 +18,15 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.cookiejar import CookieJar
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
-DELAY = float(os.environ.get("FETCH_DELAY", "1.0"))  # seconds between NSE calls
+DELAY = float(os.environ.get("FETCH_DELAY", "0.3"))  # seconds each worker waits after a call
+WORKERS = int(os.environ.get("FETCH_WORKERS", "4"))  # parallel NSE requests
 MAX_COMPANIES = int(os.environ.get("MAX_COMPANIES", "0"))  # 0 = all (useful for testing)
 
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
@@ -119,28 +121,35 @@ def fetch_shareholding(symbol):
     return quarters[:2]
 
 
+def fetch_one(c):
+    """Fetch one company's shareholding and build its output row. Runs in a worker thread."""
+    try:
+        qs = fetch_shareholding(c["symbol"])
+    except Exception as exc:
+        print(f"  skip {c['symbol']}: {exc}", file=sys.stderr)
+        qs = None
+    entry = {**c, "latest": None, "previous": None, "fii_change": None, "dii_change": None}
+    if qs:
+        entry["latest"] = qs[0]
+        if len(qs) > 1:
+            entry["previous"] = qs[1]
+            if qs[0]["fii"] is not None and qs[1]["fii"] is not None:
+                entry["fii_change"] = round(qs[0]["fii"] - qs[1]["fii"], 2)
+            if qs[0]["dii"] is not None and qs[1]["dii"] is not None:
+                entry["dii_change"] = round(qs[0]["dii"] - qs[1]["dii"], 2)
+    time.sleep(DELAY)  # per-worker pause keeps the combined request rate polite
+    return entry
+
+
 def build_companies(company_list):
-    out = []
     total = len(company_list)
-    for i, c in enumerate(company_list, 1):
-        try:
-            qs = fetch_shareholding(c["symbol"])
-        except Exception as exc:
-            print(f"  skip {c['symbol']}: {exc}", file=sys.stderr)
-            qs = None
-        entry = {**c, "latest": None, "previous": None, "fii_change": None, "dii_change": None}
-        if qs:
-            entry["latest"] = qs[0]
-            if len(qs) > 1:
-                entry["previous"] = qs[1]
-                if qs[0]["fii"] is not None and qs[1]["fii"] is not None:
-                    entry["fii_change"] = round(qs[0]["fii"] - qs[1]["fii"], 2)
-                if qs[0]["dii"] is not None and qs[1]["dii"] is not None:
-                    entry["dii_change"] = round(qs[0]["dii"] - qs[1]["dii"], 2)
-        out.append(entry)
-        if i % 100 == 0:
-            print(f"  {i}/{total} companies")
-        time.sleep(DELAY)
+    # ex.map keeps results in the same order as company_list
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        out = []
+        for i, entry in enumerate(pool.map(fetch_one, company_list), 1):
+            out.append(entry)
+            if i % 100 == 0:
+                print(f"  {i}/{total} companies")
     return out
 
 
