@@ -25,12 +25,15 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import threading
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from http.cookiejar import CookieJar
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
-DELAY = float(os.environ.get("FETCH_DELAY", "1.0"))  # seconds between NSE calls
+DELAY = float(os.environ.get("FETCH_DELAY", "0.5"))  # seconds each worker waits after a call
+WORKERS = int(os.environ.get("FETCH_WORKERS", "3"))  # parallel company requests
 MAX_COMPANIES = int(os.environ.get("MAX_COMPANIES", "0"))  # 0 = all (useful for testing)
 
 # ---------- HTTP layer ----------
@@ -226,6 +229,7 @@ def fetch_company_list():
 # quarter's XBRL filing (about 500 KB). Parsed filings are cached in data/shp_cache.json, keyed by
 # filing URL, so each filing is downloaded once; later runs only fetch new quarters.
 CACHE_PATH = os.path.join(DATA, "shp_cache.json")
+CACHE_LOCK = threading.Lock()  # guards cache and used while workers run in parallel
 PCT = "ShareholdingAsAPercentageOfTotalNumberOfShares"  # stored as a fraction, e.g. 0.1598
 FPI_MEMBERS = ("InstitutionsForeignPortfolioInvestorCategoryOneMember",
                "InstitutionsForeignPortfolioInvestorCategoryTwoMember")
@@ -299,11 +303,17 @@ def fetch_shareholding(symbol, cache, used):
     quarters = []
     for i in picked:
         url = i["xbrl"]
-        if url not in cache:
-            cache[url] = parse_shp_xbrl(get(url, kind="page"))
+        with CACHE_LOCK:
+            parsed = cache.get(url)
+        if parsed is None:
+            # Two workers may fetch the same filing at once; the result is identical, so that is harmless
+            parsed = parse_shp_xbrl(get(url, kind="page"))
             time.sleep(DELAY)
-        used.add(url)
-        quarters.append({"quarter": _quarter_date(i).strftime("%d-%b-%Y"), **cache[url]})
+            with CACHE_LOCK:
+                cache[url] = parsed
+        with CACHE_LOCK:
+            used.add(url)
+        quarters.append({"quarter": _quarter_date(i).strftime("%d-%b-%Y"), **parsed})
     return quarters or None
 
 
@@ -324,10 +334,10 @@ def _save_cache(cache, keep=None):
 
 def build_companies(company_list, prune=False):
     cache, used = _load_cache(), set()
-    out = []
     total = len(company_list)
     started = time.time()
-    for i, c in enumerate(company_list, 1):
+
+    def one(c):
         try:
             qs = fetch_shareholding(c["symbol"], cache, used)
         except Exception as exc:
@@ -341,13 +351,21 @@ def build_companies(company_list, prune=False):
                 for k in ("fii", "dii"):
                     if qs[0][k] is not None and qs[1][k] is not None:
                         entry[f"{k}_change"] = round(qs[0][k] - qs[1][k], 2)
-        out.append(entry)
-        if i % 50 == 0 or i == total:
-            mins = (time.time() - started) / 60
-            print(f"  {i}/{total} companies, {mins:.0f} min")
-            _save_cache(cache)  # progress survives an interrupted run
         time.sleep(DELAY)
-    _save_cache(cache, keep=used if prune else None)  # full runs drop filings no longer needed
+        return entry
+
+    out = []
+    # pool.map yields results in company order, so the output order is unchanged
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        for i, entry in enumerate(pool.map(one, company_list), 1):
+            out.append(entry)
+            if i % 50 == 0 or i == total:
+                mins = (time.time() - started) / 60
+                print(f"  {i}/{total} companies, {mins:.0f} min")
+                with CACHE_LOCK:
+                    _save_cache(cache)  # progress survives an interrupted run
+    with CACHE_LOCK:
+        _save_cache(cache, keep=used if prune else None)  # full runs drop filings no longer needed
     return out
 
 
