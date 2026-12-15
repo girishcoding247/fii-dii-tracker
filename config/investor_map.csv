@@ -1,0 +1,94 @@
+pattern,investor_type,churn,group,note
+# How this file works (lines starting with # are ignored):,,,,
+#   pattern: text to find in the investor's name. Names are upper-cased and tidied first (PVT -> PRIVATE, LTD -> LIMITED, dots and commas removed).,,,,
+#   The FIRST row whose pattern appears in the name wins, so put specific names above general ones.,,,,
+#   investor_type: one of MF | Insurance | FII | Promoter/PE-VC | Prop/Algo/HFT | Broker | Individual/HUF | Group entity | Other institution | Other corporate,,,,
+#   churn: yes = trades in and out the same day (prop desks / algos / brokers). Their deals are left out of the signal.,,,,
+#   group: for Promoter/PE-VC and Group entity rows, the NSE symbol of the group's company (helps spot related-party transfers).,,,,
+#   Names not listed here fall back to keyword rules in scripts/clean_deals.py. Check data/signals/unmapped_investors.csv for big names to add.,,,,
+#,,,,
+# --- Prop desks / algo / HFT firms (high-frequency in-and-out trading),,,,
+JUMP TRADING,Prop/Algo/HFT,yes,,
+GRAVITON RESEARCH,Prop/Algo/HFT,yes,,
+ALGOCORE,Prop/Algo/HFT,yes,,
+QE SECURITIES,Prop/Algo/HFT,yes,,
+MICROCURVES,Prop/Algo/HFT,yes,,
+JUNOMONETA,Prop/Algo/HFT,yes,,
+HRTI PRIVATE,Prop/Algo/HFT,yes,,
+IRAGE,Prop/Algo/HFT,yes,,
+NK SECURITIES,Prop/Algo/HFT,yes,,
+J4S FINANCIAL,Prop/Algo/HFT,yes,,
+ALPHAGREP,Prop/Algo/HFT,yes,,
+CLT RESEARCH,Prop/Algo/HFT,yes,,
+ELIXIR WEALTH,Prop/Algo/HFT,yes,,
+ELIXIR EQUITIES,Prop/Algo/HFT,yes,,
+IMC INDIA,Prop/Algo/HFT,yes,,
+BLITZQUANT,Prop/Algo/HFT,yes,,
+PLUTUS WEALTH,Prop/Algo/HFT,yes,,
+MATHISYS,Prop/Algo/HFT,yes,,
+QICAP MARKETS,Prop/Algo/HFT,yes,,
+BULLPULSE,Prop/Algo/HFT,yes,,
+L7 HITECH,Prop/Algo/HFT,yes,,
+VISTAAR TRADING,Prop/Algo/HFT,yes,,
+FIELDKRAFT TRADING,Prop/Algo/HFT,yes,,
+DIPAN MEHTA COMMODITIES,Prop/Algo/HFT,yes,,
+MUSIGMA SECURITIES,Prop/Algo/HFT,yes,,
+TOWER RESEARCH,Prop/Algo/HFT,yes,,
+CITADEL SECURITIES,Prop/Algo/HFT,yes,,
+OPTIVER,Prop/Algo/HFT,yes,,
+# --- Brokers (often trade on their own book; same-day churn),,,,
+ARIHANT CAPITAL MARKETS,Broker,yes,,
+ACME CAPITAL MARKET,Broker,yes,,
+MARWADI SHARES,Broker,yes,,
+MARWADI CHANDARANA,Broker,yes,,
+MANSI SHARE AND STOCK BROKING,Broker,yes,,
+MANSUKH SECURITIES,Broker,yes,,
+SHARE INDIA SECURITIES,Broker,yes,,
+MATALIA STOCK BROKING,Broker,yes,,
+NEO APEX SHARE BROKING,Broker,yes,,
+# --- Foreign investors whose names don't look foreign,,,,
+NORGES BANK,FII,,,Norway's government pension fund (always foreign)
+GOVERNMENT OF SINGAPORE,FII,,,GIC
+ABU DHABI INVESTMENT AUTHORITY,FII,,,
+SMALLCAP WORLD FUND,FII,,,Capital Group
+GHISALLO MASTER FUND,FII,,,
+VIRIDIAN ASIA,FII,,,
+DUNEARN INVESTMENTS,FII,,,Temasek
+SOCIETE GENERALE,FII,,,Often issues ODIs for foreign clients
+BNP PARIBAS FINANCIAL MARKETS,FII,,,
+MORGAN STANLEY ASIA,FII,,,
+GOLDMAN SACHS,FII,,,
+# --- Domestic mutual funds / insurers with foreign-looking names,,,,
+HSBC MUTUAL FUND,MF,,,Indian mutual fund (HSBC is a foreign word)
+BARODA BNP PARIBAS MUTUAL FUND,MF,,,Indian mutual fund
+LIFE INSURANCE CORPORATION,Insurance,,,LIC
+# --- Domestic AIF / PMS / other institutions (not counted as MF / Insurance / FII),,,,
+SAGEONE,Other institution,,,PMS / AIF
+BUOYANT CAPITAL,Other institution,,,PMS / AIF
+PGIM INDIA EQUITY GROWTH OPPORTUNITIES FUND,Other institution,,,AIF
+# --- Promoters and promoter-group entities (seen in related-party transfers),,,,
+DINESH R AGARWAL,Promoter/PE-VC,,GALLANTT,Gallantt Ispat promoter
+SURYALAXMI INFRACON,Group entity,,GALLANTT,Gallantt promoter-group company
+SHREE SURABHI FLOUR MILLS,Group entity,,GALLANTT,Gallantt promoter-group company
+JASTI FAMILY TRUST,Promoter/PE-VC,,COHANCE,Cohance promoter family trust
+JASUB PROPERTY HOLDINGS,Group entity,,COHANCE,Cohance promoter-group LLP
+# --- Operating companies buying or selling stakes (strategic, not funds),,,,
+DIXON TECHNOLOGIES,Other corporate,,,
+LARSEN & TOUBRO,Other corporate,,,
+LARSEN AND TOUBRO,Other corporate,,,
+NIRMA LIMITED,Other corporate,,,
+# --- PE / VC funds and strategic parents (big planned sellers),,,,
+PEAK XV PARTNERS,Promoter/PE-VC,,,Sequoia India / SEA
+ELEVATION CAPITAL,Promoter/PE-VC,,,
+SAIF III MAURITIUS,Promoter/PE-VC,,,
+SAIF PARTNERS,Promoter/PE-VC,,,
+BCP TOPCO,Promoter/PE-VC,,,Bain Capital
+SVF II,Promoter/PE-VC,,,SoftBank Vision Fund
+SVF INDIA,Promoter/PE-VC,,,SoftBank Vision Fund
+RIBBIT,Promoter/PE-VC,,,
+STEADVIEW,Promoter/PE-VC,,,
+FIH MAURITIUS,Promoter/PE-VC,,,Fairfax
+SCHAEFFLER,Promoter/PE-VC,,,Promoter parent (Germany)
+TOBACCO MANUFACTURERS,Promoter/PE-VC,,,BAT group (ITC shareholder)
+GQG PARTNERS,FII,,,
+INTEGRATED CORE STRATEGIES,FII,,,
