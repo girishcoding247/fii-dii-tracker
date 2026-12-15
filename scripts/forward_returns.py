@@ -5,7 +5,8 @@ Step 3 - What happened to the price after each deal, so we can test whether any 
   python scripts/forward_returns.py
 
 Reads   data/signals/deals_clean.csv
-Writes  data/signals/deals_with_returns.csv   (rebuilt on every run, so new prices fill in each day)
+Writes  data/signals/deals_with_returns.csv   one row per kept deal (not churn, not related-party);
+                                              rebuilt on every run, so new prices fill in each day
 Cache   data/cache/prices.pkl, data/cache/bhav/  (not committed; safe to delete)
 
 No look-ahead. NSE publishes deals after the market closes, so the earliest anyone could act on a
@@ -190,6 +191,9 @@ def with_returns(clean, prices, source):
 
 def main():
     clean = pd.read_csv(os.path.join(SIG, "deals_clean.csv"), keep_default_na=False, na_values=[""])
+    # "Kept" deals only: churn (prop / algo / broker / round trips) and related-party transfers carry no
+    # view on the stock, and leaving them out keeps this file about 4x smaller.
+    clean = clean[(clean["churn"] != "yes") & (clean["related_party"] != "yes")]
     start = dt.date.fromisoformat(clean["date"].min()) - dt.timedelta(days=7)
     print(f"forward_returns: prices for {clean['symbol'].nunique()} stocks since {start}…")
     prices, source = load_prices(set(clean["symbol"]), start)

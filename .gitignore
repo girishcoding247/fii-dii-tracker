@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 data/cache/
 *.tmp
+# Rebuilt from data/deals_history.csv + config/investor_map.csv on every run (python scripts/clean_deals.py)
+data/signals/deals_clean.csv
