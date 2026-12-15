@@ -1,0 +1,42 @@
+{
+  "_read_me": [
+    "Weights and limits for scripts/score_watchlist.py. Each input is turned into a 0-1 value, multiplied by",
+    "its weight, and the weights add up to 100, so a stock scores 0-100.",
+    "These weights were chosen by judgment BEFORE looking at any returns, and must not be tuned to make the",
+    "backtest look good. If you change them, change frozen_on and judge only on results after that date."
+  ],
+  "frozen_on": "2026-12-15",
+  "window_trading_days": 20,
+
+  "weights": {
+    "distinct_institutional_buyers": 25,
+    "net_institutional_buy": 20,
+    "deal_size_pct_of_equity": 15,
+    "delivery_pct": 10,
+    "repeat_accumulation": 20,
+    "seller_type": 10
+  },
+
+  "limits": {
+    "_read_me": "The value at which each input counts as full marks (1.0). Values above are capped.",
+    "buyers_for_full_marks": 5,
+    "net_buy_cr_for_full_marks": 500,
+    "pct_of_equity_for_full_marks": 2.0,
+    "delivery_pct_zero_marks": 30,
+    "delivery_pct_full_marks": 70,
+    "buy_days_for_full_marks": 3
+  },
+
+  "seller_type_points": {
+    "_read_me": "Who sold to the institutions (by value, over the window). 1.0 = best, 0 = worst.",
+    "none": 1.0,
+    "Promoter/PE-VC": 0.6,
+    "Individual/HUF": 0.7,
+    "Other corporate": 0.6,
+    "Group entity": 0.4,
+    "Other institution": 0.5,
+    "MF": 0.3,
+    "Insurance": 0.3,
+    "FII": 0.3
+  }
+}
