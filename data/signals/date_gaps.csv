@@ -1,3 +1,17 @@
 date,weekday,reason
+2025-12-25,Thursday,missing - not a known NSE holiday; re-run deals_tracker.py --from for this date
+2026-01-15,Thursday,NSE holiday: Municipal Corporation Election - Maharashtra
+2026-01-26,Monday,NSE holiday: Republic Day
+2026-03-03,Tuesday,NSE holiday: Holi
+2026-03-26,Thursday,NSE holiday: Shri Ram Navami
+2026-03-31,Tuesday,NSE holiday: Shri Mahavir Jayanti
+2026-04-03,Friday,NSE holiday: Good Friday
+2026-04-14,Tuesday,NSE holiday: Dr. Baba Saheb Ambedkar Jayanti
+2026-05-01,Friday,NSE holiday: Maharashtra Day
+2026-05-28,Thursday,NSE holiday: Bakri Id
+2026-06-26,Friday,NSE holiday: Muharram
+2026-09-14,Monday,NSE holiday: Ganesh Chaturthi
+2026-10-02,Friday,NSE holiday: Mahatma Gandhi Jayanti
+2026-10-20,Tuesday,NSE holiday: Dussehra
 2026-11-10,Tuesday,NSE holiday: Diwali-Balipratipada
 2026-11-24,Tuesday,NSE holiday: Prakash Gurpurb Sri Guru Nanak Dev
