@@ -190,7 +190,7 @@ def with_returns(clean, prices, source):
 
 
 def main():
-    clean = pd.read_csv(os.path.join(SIG, "deals_clean.csv"), keep_default_na=False, na_values=[""])
+    clean = pd.read_csv(os.path.join(SIG, "deals_clean.csv"), low_memory=False, keep_default_na=False, na_values=[""])
     # "Kept" deals only: churn (prop / algo / broker / round trips) and related-party transfers carry no
     # view on the stock, and leaving them out keeps this file about 4x smaller.
     clean = clean[(clean["churn"] != "yes") & (clean["related_party"] != "yes")]

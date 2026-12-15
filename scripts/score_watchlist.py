@@ -144,7 +144,7 @@ def score_all(clean, net, cfg):
 
 def main():
     cfg = load_config()
-    clean = pd.read_csv(os.path.join(SIG, "deals_clean.csv"), keep_default_na=False, na_values=[""])
+    clean = pd.read_csv(os.path.join(SIG, "deals_clean.csv"), low_memory=False, keep_default_na=False, na_values=[""])
     net = pd.read_csv(os.path.join(SIG, "deals_net.csv"))
     hist = score_all(clean, net, cfg)
     hist.to_csv(os.path.join(SIG, "scores_history.csv"), index=False)

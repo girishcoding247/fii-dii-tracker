@@ -101,7 +101,7 @@ def net_view(clean):
 
 
 def main():
-    clean = pd.read_csv(os.path.join(SIG, "deals_clean.csv"), dtype={"churn": str, "related_party": str,
+    clean = pd.read_csv(os.path.join(SIG, "deals_clean.csv"), low_memory=False, dtype={"churn": str, "related_party": str,
                                                                     "round_trip": str}, keep_default_na=False,
                         na_values=[""])
     clean["investor_norm"] = clean["investor"].map(normalize_name)
