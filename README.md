@@ -145,6 +145,66 @@ Days marked "same-day list" or "first 70 only" are re-checked on each run for 14
 replaced by a fuller or more official one, never by a shorter list. Running `--from` again over saved days
 re-fetches them the same way. Company share counts are cached in `data/shares_outstanding.json`.
 
+(Until December 2026 a bug stopped the CSV download from ever being used, so most older days were cut at 70
+rows. It is fixed; re-run `--from` over old dates to replace them with the full lists.)
+
+## Signals: from the deal log to a research watchlist
+
+The raw deal log is noisy: the same trade can be reported twice, most of the value is prop desks and algos
+trading in and out the same day, and promoters move shares between family members. The signals pipeline cleans
+that up, looks for real institutional accumulation, and checks honestly whether it has meant anything.
+
+**This is a watchlist for further research, not buy / sell advice.** No signal here is claimed to predict
+returns unless `data/signals/backtest.md` shows it, with enough samples.
+
+Run everything (fetch new deals, rebuild, commit, push), after market close on your computer:
+
+```bash
+python scripts/run_signals.py              # the whole daily run
+python scripts/run_signals.py --no-fetch   # rebuild from saved deals only (no NSE)
+python scripts/run_signals.py --no-push    # don't commit / push
+python -m unittest discover tests          # tests for dedupe, churn, related-party, returns, scoring
+```
+
+Needs `pip install -r requirements.txt` (pandas, yfinance; both free). A Windows Task Scheduler task runs it on
+weekdays at 7 pm. It can't run in GitHub Actions because NSE blocks GitHub's servers; Actions only republishes
+the site after each push.
+
+| Step | Script | Output in `data/signals/` | What it does |
+|---|---|---|---|
+| 1 Clean | `clean_deals.py` | `deals_clean.csv` (local only), `churn_entities_detected.csv`, `unmapped_investors.csv`, `date_gaps.csv` | Drops double-reported trades (same trade as Bulk and Block). Rebuilds `investor_type` from `config/investor_map.csv`, then keyword rules. Flags churn (prop / algo / brokers, same-day buy+sell, and anyone who round-trips on 2+ days) and related-party transfers (equal-size sell/buy between people or companies with linked names). Blanks `pct_of_day_volume` for block deals. Explains date gaps with NSE's holiday list. |
+| 2 Net view | `net_view.py` | `deals_net.csv` | Per stock per day: net institutional buying (MF, insurance, FII only), distinct institutional buyers, who sold, deal size % of equity, delivery %, `churn_share`. |
+| 3 Returns | `forward_returns.py` | `deals_with_returns.csv` | For every kept deal: price at deal, entry at the next day's open (deals come out after the close), returns after 1 / 5 / 20 / 60 trading days, and the same vs Nifty 500. Prices from yfinance (adjusted for splits); NSE price files if Yahoo lacks a stock. |
+| 4 Score | `score_watchlist.py` | `scores_history.csv`, `watchlist.csv` | 0-100 score from six inputs over the last 20 trading days; weights in `config/score_weights.json`. Top 20 with a one-line reason. |
+| 5 Backtest | `backtest.py` | `backtest.md`, `backtest.csv` | Hit rate (beat Nifty 500), average and median return, and count, per score bucket, for development, held-out and after-weights-frozen periods. Under 100 signals = NOT RELIABLE. |
+| 7 Summary | `daily_summary.py` | `summary.md` | Top accumulation stocks, exits being absorbed, data-quality warnings. |
+
+### Investor types
+
+`MF`, `Insurance`, `FII` (these three are "institutions"), `Promoter/PE-VC`, `Prop/Algo/HFT`, `Broker`,
+`Individual/HUF`, `Group entity` (a promoter-group company), `Other institution` (AIF, PMS, banks, pension
+funds) and `Other corporate` (an operating company buying or selling a stake).
+
+**Keep `config/investor_map.csv` up to date.** The first row whose pattern appears in an investor's name wins.
+Each day, look at `unmapped_investors.csv` (big names that only got a keyword guess) and
+`churn_entities_detected.csv` (newly spotted in-and-out traders), and add any that are wrong.
+
+### Score
+
+For a stock on day D, using only deals from the 20 trading days up to D:
+
+| Input | Weight | Full marks at |
+|---|---:|---|
+| Distinct institutional buyers | 25 | 5 institutions |
+| Net institutional buy (log scale) | 20 | Rs 500 cr |
+| Net buy as % of company's shares | 15 | 2% |
+| Average delivery % on deal days | 10 | 70% (0 at 30%) |
+| Repeat accumulation (most days one institution bought) | 20 | 3 days |
+| Who sold (none best; institutions selling to each other weakest) | 10 | see config |
+
+The weights were set by judgment on 15 Dec 2026, before looking at any returns (`frozen_on` in the config).
+Don't tune them to make the backtest look good: only signals after `frozen_on` are a true test.
+
 ## Known limits
 
 - The fetch has not been tested against live NSE from a home connection yet. Run it once and check the output.
@@ -152,5 +212,7 @@ re-fetches them the same way. Company share counts are cached in `data/shares_ou
 - Company FII/DII % comes from each quarter's shareholding-pattern XBRL filing on NSE. FII = foreign portfolio investors (Category I + II); DII = all domestic institutions. The first full run downloads about 2 GB and takes a few hours; parsed filings are cached in `data/shp_cache.json`, so later runs only fetch new quarters.
 - BSE daily flows and BSE company shareholding are not fetched yet.
 - The live board's block/bulk deals source has not been checked against a live NSE response yet; run `live_board.py --check`.
+- The signals only see block and bulk deals; institutions also buy quietly in the open market, which no free daily source shows per stock.
+- Returns use yfinance (Yahoo Finance) prices; a few small stocks fall back to NSE prices that are not adjusted for splits or bonuses.
 
 Not investment advice.
