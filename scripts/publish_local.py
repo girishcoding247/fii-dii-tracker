@@ -19,8 +19,11 @@ import fetch_data  # noqa: E402
 
 
 def git(*args, check=True):
+    # A neutral name/email if git has none configured, so the commit doesn't fail.
+    from live_board import git_identity
+    env = {**os.environ, **git_identity()}
     return subprocess.run(["git", *args], cwd=ROOT, check=check, text=True,
-                          capture_output=True)
+                          capture_output=True, env=env)
 
 
 def main():
