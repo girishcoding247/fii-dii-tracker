@@ -97,7 +97,10 @@ def history_csv(option, kind, d):
     if _csv_ok is False:
         return None
     try:
-        text = F.get(DEALS_URL.format(option, ddmmyyyy(d), ddmmyyyy(d)) + "&csv=true").lstrip("\ufeff")
+        raw = F.get(DEALS_URL.format(option, ddmmyyyy(d), ddmmyyyy(d)) + "&csv=true")
+        # F.get returns bytes; decode first (calling .lstrip on bytes raised an error, which silently
+        # sent every day to the 70-row JSON list instead).
+        text = (raw.decode("utf-8-sig", errors="replace") if isinstance(raw, bytes) else raw).lstrip("\ufeff")
         table = list(csv.reader(io.StringIO(text)))
         head = [h.strip().lower() for h in table[0]] if table else []
         col = lambda *words: next(i for i, h in enumerate(head) if all(w in h for w in words))
