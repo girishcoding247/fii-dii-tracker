@@ -34,7 +34,6 @@ Promoters, PE / VC funds or others selling while institutions bought, last 5 tra
 ## Data-quality warnings
 
 - Latest day(s) 2026-12-15 come from NSE's same-day list; they are re-checked against official history over the next days.
-- 1 weekday(s) with no deals and no known holiday: 2025-12-25 (see date_gaps.csv).
-- 271 stock(s) use NSE prices not adjusted for splits / bonuses; their returns can jump.
+- 270 stock(s) use NSE prices not adjusted for splits / bonuses; their returns can jump.
 - 79% of the latest day's deal value was churn (prop / algo / brokers / round trips) and was left out.
 - Big investors labelled by keyword guess only (add them to config/investor_map.csv): ADANI INFRA INDIA LIMITED → Group entity; ARDOUR INVESTMENT HOLDING LIMITED → Other corporate; SAMAYAT SERVICES LLP → Other corporate; GRT STRATEGIC VENTURES LLP → Other corporate; SILVERLEAF CAPITAL SERVICES PRIVATE LIMITED → Other corporate.

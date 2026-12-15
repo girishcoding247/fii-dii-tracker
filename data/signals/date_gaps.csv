@@ -1,5 +1,5 @@
 date,weekday,reason
-2025-12-25,Thursday,missing - not a known NSE holiday; re-run deals_tracker.py --from for this date
+2025-12-25,Thursday,NSE holiday: Christmas
 2026-01-15,Thursday,NSE holiday: Municipal Corporation Election - Maharashtra
 2026-01-26,Monday,NSE holiday: Republic Day
 2026-03-03,Tuesday,NSE holiday: Holi
