@@ -29,6 +29,7 @@ import subprocess
 import sys
 import time
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_data as F  # noqa: E402
@@ -54,6 +55,18 @@ QUOTE_URLS = ["https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?functi
               "&marketType=N&series={series}&symbol={sym}",
               "https://www.nseindia.com/api/quote-equity?symbol={sym}"]
 SHARES_MAX_AGE_DAYS = 60
+NOT_FOUND_RETRY_DAYS = 7   # a stock NSE had no share count for is asked again after this long
+WORKERS = 5        # downloads at once; more makes NSE refuse requests
+SAVE_EVERY = 20    # save progress after this many days, so a stopped run doesn't lose its work
+
+
+def parallel(fn, items, workers=WORKERS):
+    """Run fn on every item, a few at a time. Returns the results in the same order as items."""
+    items = list(items)
+    if len(items) < 2:
+        return [fn(x) for x in items]
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(fn, items))
 
 
 def num(x):
@@ -135,16 +148,26 @@ def fetch_deals(start, end, log=print):
     out = {}
     days = [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
     days = [d for d in days if d.weekday() < 5]
-    for n, d in enumerate(days, 1):
+    if days:                                          # the first request on its own: it decides CSV vs JSON
+        history_csv("bulk_deals", "Bulk", days[0])
+    done = [0]
+
+    def one_day(d):
+        rows_for = []
         for option, kind in (("bulk_deals", "Bulk"), ("block_deals", "Block")):
             rows = history_csv(option, kind, d)
             if rows is None:
                 rows = history_json(option, kind, d)
-            if rows:
-                out.setdefault(d, []).extend(rows)
+            rows_for.extend(rows or [])
             time.sleep(0.7)
-        if len(days) > 15 and n % 20 == 0:
-            log(f"  …fetched deals for {n} of {len(days)} weekdays")
+        done[0] += 1
+        if len(days) > 15 and done[0] % 20 == 0:
+            log(f"  …fetched deals for {done[0]} of {len(days)} weekdays")
+        return rows_for
+
+    for d, rows in zip(days, parallel(one_day, days)):
+        if rows:
+            out[d] = rows
     try:                                              # the same-day list is complete for the latest day
         add_latest_day(out, start, end)
     except Exception:
@@ -218,15 +241,55 @@ def load_shares_cache():
         return {}
 
 
+def save_shares_cache(cache):
+    os.makedirs(DATA, exist_ok=True)
+    tmp = SHARES_CACHE + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(cache, fh, indent=0, sort_keys=True)
+    os.replace(tmp, SHARES_CACHE)
+
+
+def prefetch(days, by_day, cache, log=print):
+    """Download, a few at a time, everything the row building needs: each day's price file (plus the
+    session before the first day) and the share count of every stock not already cached. Building the rows
+    afterwards then needs no network. This is what makes a long backfill fast."""
+    if not days:
+        return
+    first = days[0]
+    want = [first - dt.timedelta(days=k) for k in range(1, 12)] + list(days)
+    want = [d for d in want if d not in _bhav and d.weekday() < 5]
+    log(f"  downloading {len(want)} daily price files…")
+    def safe_bhav(d):
+        try:
+            bhav(d)
+        except Exception as exc:
+            log(f"  price file {d}: {exc} (will retry while building)")
+    parallel(safe_bhav, want)
+    syms = {}
+    for d in days:
+        px = _bhav.get(d) or {}
+        for x in by_day[d]:
+            syms.setdefault(x["symbol"], (px.get(x["symbol"]) or {}).get("SERIES"))
+    today = dt.date.today()
+    todo = [(s, series) for s, series in syms.items()
+            if not (cache.get(s) and (today - dt.date.fromisoformat(cache[s]["at"])).days < SHARES_MAX_AGE_DAYS)]
+    if todo:
+        log(f"  looking up the share count of {len(todo)} stocks…")
+        parallel(lambda t: total_shares(t[0], t[1], cache), todo)
+        save_shares_cache(cache)
+
+
 def total_shares(sym, series, cache):
     """Issued share count, from NSE's quote page, cached for SHARES_MAX_AGE_DAYS."""
     hit = cache.get(sym)
     today = dt.date.today().isoformat()
-    if hit and (dt.date.today() - dt.date.fromisoformat(hit["at"])).days < SHARES_MAX_AGE_DAYS:
-        return hit["shares"]
+    if hit and (dt.date.today() - dt.date.fromisoformat(hit["at"])).days < (
+            SHARES_MAX_AGE_DAYS if hit.get("shares") else NOT_FOUND_RETRY_DAYS):
+        return hit.get("shares")                       # None = looked up recently and NSE had no number
     for url in QUOTE_URLS:
         try:
-            q = json.loads(F.get(url.format(sym=urllib.parse.quote(sym), series=urllib.parse.quote(series or "EQ"))))
+            q = json.loads(F.get(url.format(sym=urllib.parse.quote(sym), series=urllib.parse.quote(series or "EQ")),
+                                 retries=1))
         except Exception:
             continue
         if "equityResponse" in q:
@@ -236,7 +299,10 @@ def total_shares(sym, series, cache):
             cache[sym] = {"shares": size, "at": today}
             time.sleep(0.4)
             return size
-    return hit["shares"] if hit else None
+    if hit and hit.get("shares"):
+        return hit["shares"]                           # keep the older number
+    cache[sym] = {"shares": None, "at": today}         # remember the miss, so we don't ask again for every deal
+    return None
 
 
 # ---------- build rows ----------
@@ -339,7 +405,9 @@ def update(start=None, end=None, push=True, log=print):
         log("  NSE's CSV download " + ("worked (complete lists)." if _csv_ok else
                                        "didn't work here; using NSE's list, which stops at 70 rows a day."))
     cache = load_shares_cache()
+    prefetch(sorted(by_day), by_day, cache, log)
     changed_days, added, replaced = [], 0, 0
+    unsaved = 0
     for d in sorted(by_day):
         iso = d.isoformat()
         old = [r for r in history if r["date"] == iso]
@@ -362,9 +430,12 @@ def update(start=None, end=None, push=True, log=print):
                 "  [NSE stopped at 70; this day may be incomplete, re-checked later]" if any(
                     r["source"] == CAPPED_SRC for r in rows) else "")
         log(f"  {d}: {len(rows)} deals" + (f" (was {len(old)})" if old else "") + note)
-    os.makedirs(DATA, exist_ok=True)
-    with open(SHARES_CACHE, "w") as fh:
-        json.dump(cache, fh, indent=0, sort_keys=True)
+        unsaved += 1
+        if unsaved >= SAVE_EVERY:                     # save as we go
+            save_history(history)
+            save_shares_cache(cache)
+            unsaved = 0
+    save_shares_cache(cache)
     if added or replaced:
         save_history(history)
         log(f"Deals tracker: saved {added} new rows" + (f", updated {replaced} saved day(s)" if replaced else "")

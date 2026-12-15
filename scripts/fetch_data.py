@@ -21,11 +21,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import threading
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from http.cookiejar import CookieJar
@@ -98,14 +98,20 @@ def _get_urllib(url, headers):
         raise HTTPStatus(exc.code, url) from None
 
 
-def _get_curl(url, headers):
+_lock = threading.Lock()   # one thread at a time may switch to curl / refresh cookies
+
+
+def _get_curl(url, headers, save_cookies=None):
     if not _curl:
         raise RuntimeError("curl not found on this computer")
     fd, out = tempfile.mkstemp()
     os.close(fd)
     try:
-        cmd = [_curl, "-s", "-L", "--compressed", "--max-time", "30",
-               "-b", _curl_jar, "-c", _curl_jar, "-o", out, "-w", "%{http_code}"]
+        cmd = [_curl, "-s", "-L", "--compressed", "--max-time", "30", "-b", _curl_jar, "-o", out, "-w", "%{http_code}"]
+        # Only the main thread updates the cookie file; helper threads (parallel downloads) just read it,
+        # so several curl processes never write the same file at once.
+        if save_cookies or (save_cookies is None and threading.current_thread() is threading.main_thread()):
+            cmd += ["-c", _curl_jar]
         for k, v in {**COMMON, **headers}.items():
             if k != "Accept-Encoding":  # --compressed sets it
                 cmd += ["-H", f"{k}: {v}"]
@@ -133,11 +139,14 @@ def get(url, kind="api", retries=3):
             last = exc
             if exc.code == 404:
                 break
-            if exc.code in (401, 403) and not _use_curl and _curl:
-                print(f"  Python's HTTP client got {exc.code}; switching to curl", file=sys.stderr)
-                _use_curl = True
-                warm_up_nse()
-                continue
+            if exc.code in (401, 403) and _curl:
+                with _lock:                          # parallel threads: only the first one switches
+                    if not _use_curl:
+                        print(f"  Python's HTTP client got {exc.code}; switching to curl", file=sys.stderr)
+                        _use_curl = True
+                        warm_up_nse()
+                if attempt == 0:
+                    continue
         except Exception as exc:  # network errors, timeouts
             last = exc
         time.sleep(2 * (attempt + 1))
@@ -148,7 +157,10 @@ def warm_up_nse():
     """Visit pages the way a person would, to collect NSE's session cookies. Failures are not fatal."""
     for page in ("https://www.nseindia.com/", "https://www.nseindia.com/reports/fii-dii"):
         try:
-            (_get_curl if _use_curl else _get_urllib)(page, PAGE)
+            if _use_curl:
+                _get_curl(page, PAGE, save_cookies=True)
+            else:
+                _get_urllib(page, PAGE)
         except Exception as exc:
             print(f"  warm-up {page}: {exc}", file=sys.stderr)
         time.sleep(1)
