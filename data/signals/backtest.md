@@ -1,6 +1,6 @@
 # Backtest: institutional accumulation score
 
-_Generated 2026-12-18. Signals from 2025-12-03 to 2026-12-17: 222 stock-days with net institutional buying, 175 stocks._
+_Generated 2026-12-18. Signals from 2025-12-03 to 2026-12-18: 225 stock-days with net institutional buying, 177 stocks._
 
 **Not investment advice.** This tests whether past scores came before better returns. Enter at the next day's open, hold 5 / 20 / 60 trading days, compare with Nifty 500 over the same days. Hit rate = % of signals that beat Nifty 500.
 
