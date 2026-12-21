@@ -1,6 +1,6 @@
 # Backtest: institutional accumulation score
 
-_Generated 2026-12-18. Signals from 2025-12-03 to 2026-12-18: 224 stock-days with net institutional buying, 176 stocks._
+_Generated 2026-12-21. Signals from 2025-12-03 to 2026-12-21: 226 stock-days with net institutional buying, 176 stocks._
 
 **Not investment advice.** This tests whether past scores came before better returns. Enter at the next day's open, hold 5 / 20 / 60 trading days, compare with Nifty 500 over the same days. Hit rate = % of signals that beat Nifty 500.
 
@@ -36,10 +36,10 @@ Held-out period starts 2026-10-07. Weights frozen on 2026-12-15; only signals af
 |---|---:|---:|---:|---:|---:|---:|---|
 | 0-20 | 2 | 100.0% | +50.94% | +50.94% | +50.94% | +50.94% | NOT RELIABLE |
 | 20-40 | 62 | 61.3% | +4.49% | -0.68% | +4.71% | +2.88% | NOT RELIABLE |
-| 40-60 | 63 | 49.2% | +2.56% | -1.31% | +2.97% | -0.23% | NOT RELIABLE |
+| 40-60 | 64 | 48.4% | +2.35% | -1.48% | +2.68% | -0.84% | NOT RELIABLE |
 | 60-80 | 25 | 56.0% | +3.08% | +4.85% | +2.59% | +2.05% | NOT RELIABLE |
 | 80-100 | 2 | 100.0% | +22.64% | +22.64% | +19.38% | +19.38% | NOT RELIABLE |
-| all | 154 | 56.5% | +4.31% | +1.12% | +4.45% | +2.07% | yes |
+| all | 155 | 56.1% | +4.21% | +1.10% | +4.32% | +2.05% | yes |
 
 ## held-out (most recent signals)
 
@@ -48,11 +48,11 @@ Held-out period starts 2026-10-07. Weights frozen on 2026-12-15; only signals af
 | score | n | hit rate | avg return | median return | avg vs Nifty 500 | median vs Nifty 500 | reliable? |
 |---|---:|---:|---:|---:|---:|---:|---|
 | 0-20 | 0 | – | – | – | – | – | no data |
-| 20-40 | 15 | 46.7% | +1.67% | -0.65% | -0.55% | -1.86% | NOT RELIABLE |
+| 20-40 | 17 | 47.1% | +1.52% | -0.65% | -0.25% | -1.40% | NOT RELIABLE |
 | 40-60 | 15 | 40.0% | +1.72% | +0.26% | -0.12% | -1.78% | NOT RELIABLE |
 | 60-80 | 11 | 45.5% | +1.73% | -0.04% | +1.54% | -0.59% | NOT RELIABLE |
 | 80-100 | 1 | 0.0% | -0.47% | -0.47% | -0.65% | -0.65% | NOT RELIABLE |
-| all | 42 | 42.9% | +1.65% | -0.26% | +0.15% | -1.09% | NOT RELIABLE |
+| all | 44 | 43.2% | +1.60% | -0.26% | +0.23% | -1.09% | NOT RELIABLE |
 
 **Hold 20 trading days**
 
