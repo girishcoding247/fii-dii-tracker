@@ -3572,7 +3572,7 @@ date,symbol,company,inst_buy_cr,inst_sell_cr,net_inst_cr,inst_buyers,inst_buyer_
 2026-06-16,MTARTECH,MTAR Technologies Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,12.66,4.827,272.36,0.977,1.0,0.0
 2026-06-16,MYMUDRA,My Mudra Fincorp Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.67,Other corporate,PROFIN CAPITAL SERVICES LIMITED (0.7 cr),0.8006,53.08,0.419,2.02,0.0,0.447,0.0
 2026-06-16,NIITLTD,NIIT Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,6.66,18.427,80.72,0.99,1.0,0.0
-2026-06-16,NILAINFRA,Nila Infrastructures Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.502,96.68,0.377,3.16,0.0,0.5,0.0
+2026-06-16,NILAINFRA,Nila Infrastructures Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,96.68,0.377,3.16,0.0,1.0,0.0
 2026-06-16,NXT-INFRA,Nxt-Infra Trust,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,49.96,Other corporate,LARSEN & TOUBRO LIMITED (50.0 cr),0.9048,100.0,-1.02,99.91,0.0,0.0,0.0
 2026-06-16,ONDOOR,On Door Concepts Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.77,Other corporate,KYZER SHIPPING AND LOGISTICS PRIVATE LIMITED (0.8 cr),0.5742,95.37,4.951,1.44,0.0,0.0,0.0
 2026-06-16,PGEL,PG Electroplast Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,16.2,7.031,166.33,1.0,1.0,0.0
@@ -5369,7 +5369,7 @@ date,symbol,company,inst_buy_cr,inst_sell_cr,net_inst_cr,inst_buyers,inst_buyer_
 2026-08-31,MVELECTRO,MV Electrosystems Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,6.14,5.684,461.01,0.989,1.0,0.0
 2026-08-31,MVKAGRO,M.V.K. Agro Food Prod Ltd,0.0,0.0,0.0,0,,0,,0.0,0.0,0.0,none,,,84.27,4.993,11.68,0.0,1.0,0.0
 2026-08-31,NORTHARC,Northern Arc Capital Ltd,0.0,151.43,-151.43,0,,-5447000,-3.366,0.0,151.43,183.82,Other corporate,ACCION AFRICA-ASIA INVESTMENT COMPANY (156.6 cr); EIGHT ROADS INVESTMENTS MAURITIUS II LIMITED (151.4 cr); LEAPFROG FINANCIAL INCLUSION INDIA (II) LTD (27.2 cr),7.4521,19.52,9.064,926.55,0.273,0.276,0.0
-2026-08-31,ONIXSOLAR,Onix Solar Energy Ltd.,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,7.89,Individual/HUF,ABHISHEK ASHVINBHAI KAMDAR (7.9 cr),0.645,67.21,4.983,7.89,0.0,0.0,0.0
+2026-08-31,ONIXSOLAR,Onix Solar Energy Ltd.,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,67.21,4.983,7.89,0.0,1.0,0.0
 2026-08-31,PTC,PTC India Limited,0.0,34.31,-34.31,0,,-2269598,-0.7667,0.0,34.31,0.0,FII,ISHARES CORE MSCI EMERGING MARKETS ETF (34.3 cr),0.7667,71.51,-4.312,34.31,0.0,0.0,0.0
 2026-08-31,RAMBHAJO,Advit Jewels Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,24.71,-4.068,5.93,0.01,1.0,0.0
 2026-08-31,RATNAVEER,Ratnaveer Precision Eng L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,22.12,3.753,206.44,0.884,1.0,0.0
@@ -5481,7 +5481,7 @@ date,symbol,company,inst_buy_cr,inst_sell_cr,net_inst_cr,inst_buyers,inst_buyer_
 2026-09-03,ATALREAL,Atal Realtech Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,38.82,1.449,18.33,0.789,1.0,0.0
 2026-09-03,BFUTILITIE,BF Utilities Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,6.64,8.659,52.88,1.0,1.0,0.0
 2026-09-03,BIOPOL,Biopol Chemicals Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,69.86,4.934,0.43,0.625,1.0,0.0
-2026-09-03,BULKCORP,Bulkcorp International L,0.0,0.0,0.0,0,,0,,0.0,0.0,0.69,Other corporate,CARE WEALTH ADVISORS LLP (0.7 cr),,98.9,5.0,1.51,0.0,0.0,0.0
+2026-09-03,BULKCORP,Bulkcorp International L,0.0,0.0,0.0,0,,0,,0.0,0.0,0.0,none,,,98.9,5.0,1.51,0.0,0.458,0.0
 2026-09-03,CENTENKA,Century Enka Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,9.95,2.374,15.2,0.995,1.0,0.0
 2026-09-03,CLASSICEIL,Classic Electrode (Ind) L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,1.1489,87.5,-1.598,1.14,0.0,0.0,0.0
 2026-09-03,CLEANMAX,Clean Max Enviro En Sol L,174.31,0.0,174.31,4,ICICI PRUDENTIAL LIFE INSURANCE COMPANY LTD (62.2 cr); SBI LIFE INSURANCE COMPANY LTD. (62.2 cr); MAHINDRA MANULIFE MUTUAL FUND (25.0 cr); WHITEOAK CAPITAL MUTUAL FUND (25.0 cr),1428808,1.2136,0.0,0.0,199.31,Individual/HUF,DSDG HOLDING APS (199.3 cr),1.3876,19.43,3.268,398.63,0.0,0.0,0.0
@@ -6679,7 +6679,7 @@ date,symbol,company,inst_buy_cr,inst_sell_cr,net_inst_cr,inst_buyers,inst_buyer_
 2026-10-16,MOMSBELIEF,Rays of Belief Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,3.69,Other corporate,LRSD CAPITAL PRIVATE LIMITED (3.7 cr),0.6411,6.93,14.474,155.37,0.948,0.976,0.0
 2026-10-16,MOTISONS,Motisons Jewellers Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,20.81,0.803,41.5,0.938,1.0,0.0
 2026-10-16,MVELECTRO,MV Electrosystems Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,9.74,-2.007,69.86,0.989,1.0,0.0
-2026-10-16,MVKAGRO,M.V.K. Agro Food Prod Ltd,0.0,0.0,0.0,0,,0,,0.0,0.0,8.45,Individual/HUF,ABHISHEK ASHVINBHAI KAMDAR (8.4 cr),,95.37,0.059,17.33,0.0,0.512,0.0
+2026-10-16,MVKAGRO,M.V.K. Agro Food Prod Ltd,0.0,0.0,0.0,0,,0,,0.0,0.0,0.0,none,,,95.37,0.059,17.33,0.0,1.0,0.0
 2026-10-16,NATCO-RE,Natco Pharma Ltd,0.44,0.0,0.44,1,ABU DHABI INVESTMENT AUTHORITY (0.4 cr),173500,1.0171,0.0,0.0,0.0,none,,1.0171,,4.234,0.44,0.0,0.0,0.0
 2026-10-16,NITYAS,Nityas Gems N Jewellery L,0.0,0.0,0.0,0,,0,,0.0,7.33,0.0,Other institution,NOVA GLOBAL OPPORTUNITIES FUND PCC - TOUCHSTONE (7.3 cr),,,4.454,17.91,0.061,0.29,0.0
 2026-10-16,ONWARDTEC,Onward Technologies Ltd,0.0,0.0,0.0,0,,0,,0.0,0.0,0.0,none,,,31.19,19.989,19.09,0.313,0.552,0.0
@@ -7853,7 +7853,7 @@ date,symbol,company,inst_buy_cr,inst_sell_cr,net_inst_cr,inst_buyers,inst_buyer_
 2026-12-14,MACOBSTECH,Macobs Technologies Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,1.2904,100.0,-0.589,4.9,0.0,0.5,0.0
 2026-12-14,MANAKCOAT,Man Coat Metal & Ind Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,11.04,11.645,102.17,0.999,1.0,0.0
 2026-12-14,MARSONS,Marsons Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,22.46,8.598,39.79,0.984,1.0,0.0
-2026-12-14,MOMSBELIEF,Rays of Belief Limited,0.0,0.0,0.0,0,,0,0.0,0.0,4.89,0.0,Other institution,VINEY GROWTH FUND (4.9 cr),0.7837,49.53,-7.715,13.95,0.199,0.327,0.0
+2026-12-14,MOMSBELIEF,Rays of Belief Limited,0.0,0.0,0.0,0,,0,0.0,0.0,4.89,0.0,Other institution,VINEY GROWTH FUND (4.9 cr),0.7837,49.53,-7.715,13.95,0.199,0.65,0.0
 2026-12-14,NELCAST,Nelcast Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,5.95,7.125,106.35,0.988,1.0,0.0
 2026-12-14,POONAWALLA,Poonawalla Fincorp Ltd,51.8,0.0,51.8,1,KOTAK MAHINDRA MUTUAL FUND (51.8 cr),1025743,0.1088,0.0,0.0,252.5,Individual/HUF,MAYANK PODDAR (252.5 cr),0.5301,52.93,1.87,505.0,0.0,0.0,0.0
 2026-12-14,QUICKHEAL,Quick Heal Tech Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,10.76,10.0,124.06,0.964,1.0,0.0
@@ -7893,7 +7893,7 @@ date,symbol,company,inst_buy_cr,inst_sell_cr,net_inst_cr,inst_buyers,inst_buyer_
 2026-12-15,MEHTAHITEC,Mehta Hitech Industries L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,1.2847,,12.042,22.16,0.0,0.624,0.0
 2026-12-15,MOS,Mos Utility Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,1.3502,99.66,0.0,2.69,0.0,0.0,0.0
 2026-12-15,NELCAST,Nelcast Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,13.84,1.503,45.72,0.994,1.0,0.0
-2026-12-15,ONIXSOLAR,Onix Solar Energy Ltd.,0.0,0.0,0.0,0,,0,0.0,13.69,0.0,0.0,Group entity,ONIX RENEWABLE LIMITED (13.7 cr),2.6242,91.31,4.887,59.74,0.0,0.287,0.0
+2026-12-15,ONIXSOLAR,Onix Solar Energy Ltd.,0.0,0.0,0.0,0,,0,0.0,13.69,0.0,0.0,Group entity,ONIX RENEWABLE LIMITED (13.7 cr),1.2454,91.31,4.887,59.74,0.0,0.771,0.0
 2026-12-15,POONAWALLA,Poonawalla Fincorp Ltd,51.8,0.0,51.8,1,KOTAK MAHINDRA MUTUAL FUND (51.8 cr),1025743,0.1088,0.0,0.0,252.5,Individual/HUF,MAYANK PODDAR (252.5 cr),0.5301,40.93,1.497,505.0,0.0,0.0,0.0
 2026-12-15,PREMIUM,Premium Plast Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.49,0.0,Other institution,CATALYST NEW INDIA FUND (0.5 cr),0.5812,97.87,0.571,0.49,0.0,0.0,0.0
 2026-12-15,QUICKHEAL,Quick Heal Tech Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,9.92,8.965,201.93,0.974,1.0,0.0
@@ -7932,7 +7932,7 @@ date,symbol,company,inst_buy_cr,inst_sell_cr,net_inst_cr,inst_buyers,inst_buyer_
 2026-12-16,MODIS,Modis Navnirman Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,78.48,0.545,4.35,0.0,1.0,0.0
 2026-12-16,MOMSBELIEF,Rays of Belief Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,13.23,2.034,6.39,1.0,1.0,0.0
 2026-12-16,MVKAGRO,M.V.K. Agro Food Prod Ltd,0.0,0.0,0.0,0,,0,,0.0,0.0,0.0,none,,,99.84,4.984,21.82,0.0,0.521,0.0
-2026-12-16,ONIXSOLAR,Onix Solar Energy Ltd.,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,2.5464,94.94,1.492,54.18,0.0,0.481,0.0
+2026-12-16,ONIXSOLAR,Onix Solar Energy Ltd.,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,94.94,1.492,54.18,0.0,1.0,0.0
 2026-12-16,QUICKHEAL,Quick Heal Tech Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,4.6,8.634,580.17,0.993,1.0,0.0
 2026-12-16,RICOAUTO,Rico Auto Industries Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,4.42,5.54,228.35,0.997,1.0,0.0
 2026-12-16,SANSERA,Sansera Engineering Ltd,2518.13,0.0,2518.13,5,KOTAK MAHINDRA MUTUAL FUND (944.9 cr); SBI MUTUAL FUND (858.2 cr); HDFC MUTUAL FUND (650.0 cr); HDFC LIFE INSURANCE COMPANY LIMITED (40.0 cr); NIPPON INDIA MUTUAL FUND (25.0 cr),4663208,7.4674,0.0,0.0,1660.0,Individual/HUF,FATHERAJ SINGHVI (575.1 cr); UNNI KOTHENATH RAJAGOPAL (575.1 cr); D NAMITHA (165.8 cr),7.4674,47.22,-2.612,4178.13,0.0,0.0,0.0
@@ -8056,3 +8056,48 @@ date,symbol,company,inst_buy_cr,inst_sell_cr,net_inst_cr,inst_buyers,inst_buyer_
 2026-12-21,UNIINFO,Uniinfo Telecom Servi Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.13,Individual/HUF,SUMAN CHEPURI (0.1 cr),0.9198,28.37,0.178,0.13,0.0,0.0,0.0
 2026-12-21,VALUE360,Value 360 Communication L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.7682,100.0,4.03,1.22,0.0,0.0,0.0
 2026-12-21,VINEETLAB,Vineet Laboratories Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.39,Individual/HUF,JAYANT VIJAY (0.4 cr),0.5037,46.67,-1.968,0.39,0.0,0.0,0.0
+2026-12-22,AARNAV,Aarnav Fashions Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.84,Individual/HUF,ADITYA BALAR (0.8 cr),1.5365,88.01,-8.664,3.27,0.0,0.0,0.0
+2026-12-22,ADD,Alps Digital Devices Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,1.53,Other corporate,RGSL INVESTMENT LVF 1 (1.5 cr),3.4768,100.0,5.0,9.12,0.0,0.0,0.0
+2026-12-22,AEROPLANE,Amir Chand Jag Kum (E) L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,37.56,-6.602,25.76,0.848,1.0,0.0
+2026-12-22,ATALREAL,Atal Realtech Limited,0.0,0.0,0.0,0,,0,0.0,0.0,2.37,0.0,Other institution,OVERSKUD MULTI ASSET MANAGEMENT PRIVATE LIMITED (2.4 cr),1.3996,83.72,0.66,4.74,0.0,0.0,0.0
+2026-12-22,ATL,Allcargo Terminals Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.5414,77.14,6.856,3.34,0.0,0.0,0.0
+2026-12-22,ATLPP,ATL Re.0.50 ppd up,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.51,Individual/HUF,DIVYA JIGAR SANGHVI (0.5 cr),1.5076,99.75,3.159,1.02,0.0,0.0,0.0
+2026-12-22,BAJAJHCARE,Bajaj Healthcare Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,16.03,4.126,25.47,0.97,1.0,0.0
+2026-12-22,CURIS,Curis Lifesciences Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,1.36,Other corporate,RS WEALTH MANAGAMENT PRIVATE LIMITED (1.4 cr),2.5481,96.85,1.887,6.45,0.0,0.328,0.0
+2026-12-22,DASRA,Dasra Healthcare Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,1.05,100.0,-11.856,3.89,0.0,0.444,0.0
+2026-12-22,DHTL,Docmode Health Tech Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,58.14,-4.954,0.05,0.789,1.0,0.0
+2026-12-22,ENCOMPAS,Encompass Design India L,0.0,0.0,0.0,0,,0,0.0,0.0,2.67,0.0,Other institution,GENZ INVESTMENT ADVISORS PRIVATE LIMITED (2.7 cr),0.9419,99.7,-5.146,2.67,0.0,0.0,0.0
+2026-12-22,GCSL,Gretex Corporate Services,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,33.4,-7.964,26.57,0.894,1.0,0.0
+2026-12-22,GUJVICTORY,Gujarat Victory Forging L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,26.95,2.007,8.2,0.101,1.0,0.0
+2026-12-22,HARSHA,Harsha Engineers Int Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,4.55,9.482,60.41,1.0,1.0,0.0
+2026-12-22,HUBTOWN,Ackruti City Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,47.8,-19.998,25.35,0.0,1.0,0.0
+2026-12-22,IPSL,Integrated Perso Ser Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,1.3708,99.65,5.744,2.57,0.0,0.0,0.0
+2026-12-22,IVALUE,Ivalue Infosolutions Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,9.78,1.761,151.2,0.983,1.0,0.0
+2026-12-22,JSIPL,Jindal Supreme (India) L,0.0,0.0,0.0,0,,0,0.0,0.0,14.08,0.0,Other institution,CRAFT EMERGING MARKET FUND PCC-ARBITRAGE STRATEGY FUND (10.1 cr); CRAFT EMERGING MARKET FUND PCC- ELITE CAPITAL FUND (4.0 cr),1.8401,,-3.394,25.03,0.0,0.0,0.0
+2026-12-22,KALAMANDIR,Sai Silks (Kalamandir) L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,8.43,-5.861,77.56,0.947,1.0,0.0
+2026-12-22,KROSS,Kross Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,6.11,9.012,240.06,0.994,1.0,0.0
+2026-12-22,LAXMIINDIA,Laxmi India Finance Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,3.98,6.473,11.15,0.999,1.0,0.0
+2026-12-22,MANAKSIA,Manaksia Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,38.75,-8.952,7.59,0.966,1.0,0.0
+2026-12-22,MARKOLINES,Markolines Pavement Tec L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,1.8015,40.1,-1.275,10.91,0.379,0.38,0.0
+2026-12-22,MODIS,Modis Navnirman Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,49.47,3.882,8.12,0.507,1.0,0.0
+2026-12-22,MOMSBELIEF,Rays of Belief Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,20.53,-13.449,14.47,0.693,1.0,0.0
+2026-12-22,NARMADA,Narmada Agrobase Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,32.8,-2.987,1.06,0.951,1.0,0.0
+2026-12-22,ONEPOINT,One Point One Sol Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,29.62,-2.468,22.72,0.832,1.0,0.0
+2026-12-22,ONIXSOLAR,Onix Solar Energy Ltd.,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,69.54,-0.048,28.91,0.253,1.0,0.0
+2026-12-22,QUICKHEAL,Quick Heal Tech Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,36.9,-4.998,18.38,0.667,1.0,0.0
+2026-12-22,SAWALIYA,Sawaliya Food Products L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,89.11,4.239,1.5,0.0,1.0,0.0
+2026-12-22,SCI,Shipping Corp of India,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,4.65,12.869,617.31,0.997,1.0,0.0
+2026-12-22,SHALPAINTS,Shalimar Paints Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,10.02,0.0,Other institution,RIGEL GLOBAL FUND (10.0 cr),0.5897,15.56,-19.499,399.39,0.945,0.975,0.0
+2026-12-22,SHREESIDHI,Shree Siddhivinayak G I L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,1.48,Individual/HUF,K Y ENTERPRISE (1.5 cr),2.1596,97.1,-4.94,7.44,0.0,0.496,0.0
+2026-12-22,SHUKRAMED,Shukra Medtech Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,17.24,-9.64,161.08,0.963,1.0,0.0
+2026-12-22,STYLEBAAZA,Baazar Style Retail Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,33.01,-8.625,103.02,0.873,1.0,0.0
+2026-12-22,SUNSHINE,Sunshine Pictures Limited,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,43.14,-19.995,25.46,0.953,1.0,0.0
+2026-12-22,SYRMA,Syrma SGS Technology Ltd,710.64,0.0,710.64,1,SBI MUTUAL FUND (710.6 cr),4403000,2.2834,0.0,0.0,710.64,Individual/HUF,MODERN DIE CASTING LLP (304.6 cr); JASBIR SINGH GUJRAL (101.5 cr); KRISHNA KUMAR PANT (101.5 cr),2.2834,25.41,1.636,1421.29,0.0,0.0,0.0
+2026-12-22,TAC,TAC Infosec Limited,0.0,0.0,0.0,0,,0,0.0,0.0,5.91,0.0,Other institution,AL MAHA INVESTMENT FUND PCC-ONYX STRATEGY (5.9 cr),1.6179,89.31,4.993,15.96,0.0,0.0,0.0
+2026-12-22,TALBROAUTO,Talbros Automotive Compon,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,6.25,15.278,170.11,0.999,1.0,0.0
+2026-12-22,TBZ,Trib Bhimji Zaveri Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.7508,,-3.407,53.0,0.001,0.501,0.0
+2026-12-22,TCI,Transport Corporation of,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,97.57,-2.014,72.39,0.998,1.0,0.0
+2026-12-22,TONBO,Tonbo Imaging India Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,9.23,9.859,553.34,0.981,1.0,0.0
+2026-12-22,URAVIDEF,URAVI DEFENCE & TECH LTD,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,1.46,Individual/HUF,SHITALBEN SHAILESHKUMAR THAKKAR (1.5 cr),1.4035,48.84,-4.92,3.37,0.27,0.311,0.0
+2026-12-22,VIKRAN,Vikran Engineering Ltd,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,4.47,2.219,16.13,1.0,1.0,0.0
+2026-12-22,VINCOFE,Vintage Coffee N Bvrgs L,0.0,0.0,0.0,0,,0,0.0,0.0,0.0,0.0,none,,0.0,15.86,-0.209,28.03,0.996,1.0,0.0
